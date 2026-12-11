@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="vitals">
+  <title>180° Change of Direction — Video- &amp; Bewegingsanalyse Jeugdvoetbal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@300..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Vitals light slate/white) */
+      --background: #ffffff;
+      --surface-container-low: #f2f7f8;
+      --surface-container: #e2eff2;
+      --surface-container-high: #d1e6ea;
+      --surface-video: #0f1b21;
+
+      /* Ink */
+      --on-surface: #13242c;
+      --on-surface-variant: #445861;
+
+      /* Rules */
+      --outline: #758c95;
+      --outline-variant: #d3e1e5;
+
+      /* Bright sports teal & emerald accents */
+      --primary: #0a7e8c;
+      --primary-hover: #076672;
+      --on-primary: #ffffff;
+      --primary-container: #dff4f7;
+      --on-primary-container: #064d57;
+
+      --secondary: #047857;           /* deep emerald for high-contrast text */
+      --tertiary: #059669;            /* bright emerald for bars, badges, vectors */
+      --tertiary-container: #e3f7ef;
+
+      /* Semantic */
+      --positive: #059669;
+      --warning: #b45309;
+      --warning-container: #fef4e2;
+      --error: #b91c1c;
+      --error-container: #fdecec;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0a7e8c;
+      --data-2: #059669;
+      --data-3: #d97706;
+      --data-4: #b91c1c;
+      --data-context: #b8c7ca;
+
+      /* Focus */
+      --focus: #0a7e8c;
+
+      /* Fonts */
+      --font-headline: 'Figtree', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Figtree', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.91rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+
+      /* Effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 3px rgb(19 36 44 / 0.05), 0 6px 18px rgb(19 36 44 / 0.05);
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .page-shell {
+      border-top: var(--top-bar);
+      min-height: 100vh;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+    .title {
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.08;
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .card-title {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .lede {
+      font-size: 1.05rem;
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: var(--space-xs) 0 0 0;
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--primary);
+      display: inline-block;
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Cards & Vitals status accent bar */
+    .card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+    }
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+    }
+    .status-card[data-status="ok"] { border-left-color: var(--tertiary); }
+    .status-card[data-status="warn"] { border-left-color: var(--data-3); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+
+    /* Header Bar */
+    .hero-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.2;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+    .btn:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-emerald {
+      background: var(--secondary);
+      color: var(--on-primary);
+    }
+    .btn-emerald:hover:not(:disabled) { background: var(--tertiary); }
+
+    .btn-outline {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--primary-container); }
+
+    .btn-ghost {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-container); }
+
+    .btn-danger-ghost {
+      background: var(--background);
+      color: var(--error);
+      border-color: var(--outline-variant);
+    }
+    .btn-danger-ghost:hover:not(:disabled) { background: var(--error-container); }
+
+    /* Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .chip[data-status="ok"] {
+      background: var(--tertiary-container);
+      color: var(--secondary);
+    }
+    .chip[data-status="warn"] {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+    .chip[data-status="alert"] {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Intro & Context grid */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .phase-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .phase-step {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-top: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .phase-step.is-emerald { border-top-color: var(--tertiary); }
+    .phase-num {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .phase-step.is-emerald .phase-num { color: var(--secondary); }
+    .phase-name {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin: 2px 0 4px 0;
+      color: var(--on-surface);
+    }
+    .phase-desc {
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .coach-guide {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .coach-steps {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-sm) 0 0 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .coach-steps li {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: start;
+      font-size: 0.9rem;
+      color: var(--on-surface);
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-top: 1px;
+    }
+
+    .collapsible-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      cursor: pointer;
+    }
+
+    /* Control Deck: Player Info + Live Score HUD */
+    .deck-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field label, .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+    .input {
+      min-height: 44px;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.95rem;
+      width: 100%;
+    }
+    .input:focus { border-color: var(--primary); }
+
+    .leg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xs);
+      background: var(--surface-container-low);
+      padding: 4px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      min-height: 44px;
+    }
+    .leg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      border-radius: calc(var(--rounded) - 2px);
+      cursor: pointer;
+      min-height: 36px;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .leg-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Age Category Selector */
+    .age-selector {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .age-card {
+      text-align: left;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .age-card:hover { background: var(--surface-container); }
+    .age-card[aria-pressed="true"] {
+      background: var(--primary-container);
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+    .age-badge {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .age-card[aria-pressed="true"] .age-badge { color: var(--on-primary-container); }
+    .age-focus {
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+    .age-card[aria-pressed="true"] .age-focus { color: var(--on-primary-container); }
+
+    /* Live Score HUD */
+    .score-hud {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .score-main-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .score-big {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(2.1rem, 1.8rem + 1vw, 2.75rem);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .score-denom {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    /* Reference Range Band (Vitals treatment 5) */
+    .range-band-wrap {
+      margin-top: var(--space-xs);
+    }
+    .range-track {
+      display: grid;
+      grid-template-columns: 3.5fr 3fr 2fr;
+      height: 12px;
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      background: var(--surface-container);
+      position: relative;
+      border: 1px solid var(--outline-variant);
+    }
+    .range-seg-red { background: var(--error-container); border-right: 1px solid var(--background); }
+    .range-seg-amber { background: var(--warning-container); border-right: 1px solid var(--background); }
+    .range-seg-green { background: var(--tertiary-container); }
+
+    .range-bar-fill {
+      position: relative;
+      height: 8px;
+      background: var(--surface-container);
+      border-radius: var(--rounded-full);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .range-bar-progress {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      width: 0%;
+      transition: width var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .range-legend {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin-top: 4px;
+    }
+
+    .mini-km-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .mini-km-pill {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: 6px 8px;
+      text-align: center;
+      font-family: var(--font-label);
+    }
+    .mini-km-pill .mk-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .mini-km-pill .mk-val {
+      font-size: 0.9rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .mini-km-pill[data-score="2"] { background: var(--tertiary-container); border-color: var(--tertiary); }
+    .mini-km-pill[data-score="2"] .mk-val { color: var(--secondary); }
+    .mini-km-pill[data-score="1"] { background: var(--warning-container); border-color: var(--data-3); }
+    .mini-km-pill[data-score="1"] .mk-val { color: var(--warning); }
+    .mini-km-pill[data-score="0"] { background: var(--error-container); border-color: var(--error); }
+    .mini-km-pill[data-score="0"] .mk-val { color: var(--error); }
+
+    /* Video Player & Precision Controls */
+    .video-workspace {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .video-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .upload-dropzone {
+      border: 2px dashed var(--outline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      text-align: center;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .upload-dropzone:hover,
+    .upload-dropzone.is-dragover {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .video-stage {
+      background: var(--surface-video);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      position: relative;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--outline-variant);
+    }
+    .video-stage video {
+      width: 100%;
+      max-height: 460px;
+      display: block;
+      background: var(--surface-video);
+    }
+    .video-empty-overlay {
+      color: var(--background);
+      text-align: center;
+      padding: var(--space-xl);
+      max-width: 44ch;
+    }
+    .video-empty-overlay p {
+      margin: var(--space-xs) 0 0 0;
+      opacity: 0.85;
+      font-size: 0.92rem;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .speed-group {
+      display: inline-flex;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: 3px;
+      gap: 2px;
+    }
+    .speed-btn {
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: calc(var(--rounded) - 3px);
+      cursor: pointer;
+    }
+    .speed-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .timecode-readout {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: 6px 12px;
+      border-radius: var(--rounded);
+      font-variant-numeric: tabular-nums;
+    }
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .scrubber-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      min-height: 36px;
+      cursor: pointer;
+    }
+
+    .bookmark-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+    .bookmark-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .bookmark-btn {
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      font-weight: 600;
+      min-height: 38px;
+      padding: 4px 12px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bookmark-btn:hover:not(:disabled) { background: var(--primary-container); border-color: var(--primary); }
+    .bookmark-btn.is-marked {
+      background: var(--tertiary-container);
+      border-color: var(--tertiary);
+      color: var(--secondary);
+    }
+
+    /* Key Moment Cards Grid */
+    .km-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .km-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+      container-type: inline-size;
+    }
+    .km-card[data-score="2"] { border-left-color: var(--tertiary); }
+    .km-card[data-score="1"] { border-left-color: var(--data-3); }
+    .km-card[data-score="0"] { border-left-color: var(--error); }
+
+    .km-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .km-tag {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .km-subtitle {
+      font-size: 0.88rem;
+      color: var(--on-surface-variant);
+      margin: 2px 0 0 0;
+    }
+
+    /* SVG Diagram Container */
+    .diagram-box {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .diagram-caption {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      padding: 2px var(--space-xs) var(--space-xs) var(--space-xs);
+    }
+
+    /* Observation Points */
+    .obs-block h4,
+    .errors-block h4,
+    .cues-block h4 {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .obs-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      display: grid;
+      gap: 4px;
+      font-size: 0.92rem;
+      color: var(--on-surface);
+    }
+    .obs-list li::marker { color: var(--primary); font-weight: 700; }
+
+    /* Error Checkboxes */
+    .error-checklist {
+      display: grid;
+      gap: 6px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: 8px 10px;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: 1px solid transparent;
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .check-item:hover { background: var(--surface-container); }
+    .check-item.is-checked {
+      background: var(--error-container);
+      border-color: var(--error);
+    }
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--error);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .check-item span {
+      font-size: 0.88rem;
+      line-height: 1.35;
+      color: var(--on-surface);
+    }
+
+    /* Integrated Score Buttons */
+    .score-btn-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .score-btn {
+      min-height: 44px;
+      padding: 8px 6px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .score-btn:hover { background: var(--surface-container-low); }
+    .score-btn .sb-pts {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      opacity: 0.85;
+    }
+    .score-btn[data-val="2"][aria-pressed="true"] {
+      background: var(--tertiary);
+      color: var(--on-primary);
+      border-color: var(--tertiary);
+    }
+    .score-btn[data-val="1"][aria-pressed="true"] {
+      background: var(--data-3);
+      color: var(--on-primary);
+      border-color: var(--data-3);
+    }
+    .score-btn[data-val="0"][aria-pressed="true"] {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+
+    /* Age-tailored Cues */
+    .cue-active-box {
+      background: var(--primary-container);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-primary-container);
+    }
+    .cue-active-label {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .cue-active-quote {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin: 0;
+    }
+    .cue-other-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .cue-other-item {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      line-height: 1.35;
+    }
+    .cue-other-item strong { color: var(--on-surface); }
+
+    /* Summary & Report Section */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .summary-panel {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .summary-panel h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: var(--space-sm);
+    }
+    .detected-list,
+    .tips-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      display: grid;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+    .detected-list li strong { color: var(--error); }
+    .tips-list li strong { color: var(--secondary); }
+    .empty-note {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      font-style: italic;
+      margin: 0;
+    }
+
+    .notes-area {
+      width: 100%;
+      min-height: 84px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.92rem;
+      resize: vertical;
+    }
+
+    .inline-toast {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--secondary);
+      min-height: 1.2em;
+    }
+
+    .sources-footer {
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      line-height: 1.5;
+    }
+
+    /* Print-only elements hidden on screen */
+    .print-only-report { display: none; }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .intro-grid,
+      .deck-grid,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+      .phase-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .card, .status-card, .hero-bar, .km-card {
+        padding: var(--space-md);
+      }
+      .form-grid,
+      .age-selector,
+      .phase-strip,
+      .cue-other-row {
+        grid-template-columns: 1fr;
+      }
+      .mini-km-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ============================================================
+       PRINT STYLESHEET — Clean 1-page A4 PDF Coach Report
+       ============================================================ */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      html, body {
+        background: var(--background) !important;
+        color: var(--on-surface) !important;
+        font-size: 9.5pt !important;
+        line-height: 1.35 !important;
+      }
+      .page-shell {
+        border-top: 4px solid var(--primary) !important;
+        min-height: auto !important;
+      }
+      .no-print { display: none !important; }
+      .print-only-report { display: block !important; }
+
+      .print-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 2px solid var(--primary);
+        padding-bottom: 6pt;
+        margin-bottom: 8pt;
+      }
+      .print-title {
+        font-family: var(--font-headline);
+        font-size: 15pt;
+        font-weight: 800;
+        margin: 0;
+      }
+      .print-sub {
+        font-size: 8.5pt;
+        color: var(--on-surface-variant);
+        margin: 2pt 0 0 0;
+      }
+      .print-score-box {
+        text-align: right;
+      }
+      .print-score-num {
+        font-family: var(--font-headline);
+        font-size: 16pt;
+        font-weight: 800;
+        line-height: 1;
+      }
+      .print-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6pt;
+        background: var(--surface-container-low);
+        border: 1px solid var(--outline-variant);
+        border-radius: 6pt;
+        padding: 6pt 8pt;
+        margin-bottom: 8pt;
+        font-size: 8.5pt;
+      }
+      .print-meta-label {
+        display: block;
+        font-size: 7pt;
+        text-transform: uppercase;
+        color: var(--on-surface-variant);
+        font-weight: 700;
+      }
+      .print-km-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8pt;
+        margin-bottom: 8pt;
+      }
+      .print-km-card {
+        border: 1px solid var(--outline-variant);
+        border-left: 3.5pt solid var(--primary);
+        border-radius: 6pt;
+        padding: 6pt 8pt;
+        break-inside: avoid;
+      }
+      .print-km-card[data-score="2"] { border-left-color: var(--tertiary); }
+      .print-km-card[data-score="1"] { border-left-color: var(--data-3); }
+      .print-km-card[data-score="0"] { border-left-color: var(--error); }
+      .print-km-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 4pt;
+        margin-bottom: 4pt;
+      }
+      .print-km-title {
+        font-family: var(--font-headline);
+        font-weight: 700;
+        font-size: 9.5pt;
+        margin: 0;
+      }
+      .print-km-svg svg {
+        width: 100%;
+        height: 76pt;
+        display: block;
+        margin-bottom: 4pt;
+      }
+      .print-km-cue {
+        background: var(--primary-container);
+        padding: 3pt 6pt;
+        border-radius: 4pt;
+        font-size: 8pt;
+        font-weight: 700;
+        color: var(--on-primary-container);
+        margin-bottom: 4pt;
+      }
+      .print-km-errors {
+        font-size: 8pt;
+        margin: 0;
+        padding-left: 12pt;
+      }
+      .print-summary-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8pt;
+        margin-bottom: 6pt;
+      }
+      .print-box {
+        border: 1px solid var(--outline-variant);
+        border-radius: 6pt;
+        padding: 6pt 8pt;
+        background: var(--surface-container-low);
+        break-inside: avoid;
+      }
+      .print-box h4 {
+        font-family: var(--font-headline);
+        font-size: 9pt;
+        font-weight: 700;
+        margin: 0 0 4pt 0;
+      }
+      .print-box ul {
+        margin: 0;
+        padding-left: 12pt;
+        font-size: 8pt;
+      }
+      .print-notes {
+        border: 1px solid var(--outline-variant);
+        border-radius: 6pt;
+        padding: 5pt 8pt;
+        font-size: 8pt;
+      }
+      .print-footer {
+        margin-top: 6pt;
+        font-size: 7pt;
+        color: var(--on-surface-variant);
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <main class="page-grid no-print">
+
+      <!-- 1. HEADER & ACTION BAR -->
+      <header class="hero-bar">
+        <div>
+          <span class="kicker">Jeugdvoetbal · Biomechanische Video-Analyse</span>
+          <h1 class="title">180° Change of Direction (COD) Analysetool</h1>
+          <p class="lede">
+            Beoordeel stap voor stap de bewegingskwaliteit van een 180°-wending (zoals de 505-test) bij jeugdspelers in U10, U15 en U18 — van voorlaatste remstap tot explosieve heracceleratie.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-outline" onclick="loadDemoScenario()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Voorbeeldanalyse laden
+          </button>
+          <button type="button" class="btn btn-danger-ghost" id="btn-reset-all" onclick="handleResetAll(this)">
+            Wis beoordeling
+          </button>
+          <button type="button" class="btn btn-emerald" onclick="exportPdfReport()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            PDF Exporteer Rapport
+          </button>
+        </div>
+      </header>
+
+      <!-- 2. INLEIDING & CONTEXT -->
+      <section class="card" aria-labelledby="intro-heading">
+        <div class="collapsible-head">
+          <div>
+            <span class="kicker">Inleiding &amp; Context</span>
+            <h2 class="section-title" id="intro-heading">Waarom een 180°-wending analyseren bij jeugdspelers?</h2>
+          </div>
+          <button type="button" class="btn btn-ghost" id="toggle-intro-btn" aria-expanded="true" onclick="toggleIntro()">
+            Verberg uitleg
+          </button>
+        </div>
+
+        <div id="intro-body" style="margin-top: var(--space-md);">
+          <div class="intro-grid">
+            <div>
+              <p style="margin: 0 0 var(--space-sm) 0;">
+                Tijdens een voetbalwedstrijd voeren spelers circa 100 scherpe wendingen van 90°–180° uit. Een snelle 180°-keerbeweging vraagt om het volledig terugbrengen van de voorwaartse snelheid naar nul, het indraaien van het lichaam en het explosief versnellen in de tegenovergestelde richting.
+              </p>
+              <p style="margin: 0;">
+                Uit onderzoek blijkt een duidelijke <strong>hoek-snelheidsafweging</strong> (<em>angle-velocity trade-off</em>): hoe hoger de aanloopsnelheid, hoe groter de benodigde remkrachten en de belasting op het kniegewricht (zoals knievalgusmomenten). Goede techniek — met name het verdelen van de remkrachten over meerdere stappen (APFC en PFC) en een stabiele knie-romp-uitlijning — maakt spelers zowel <strong>sneller</strong> als <strong>minder blessuregevoelig</strong>.
+              </p>
+
+              <div class="phase-strip" aria-label="De 4 bewegingsfasen van een 180 graden wending">
+                <div class="phase-step">
+                  <span class="phase-num">FASE 1</span>
+                  <h3 class="phase-name">Aanloop (Approach)</h3>
+                  <p class="phase-desc">Hoge naderingssnelheid; eerste remimpuls start al in de voor-voorlaatste stap (APFC).</p>
+                </div>
+                <div class="phase-step">
+                  <span class="phase-num">FASE 2</span>
+                  <h3 class="phase-name">Afremming (PFC)</h3>
+                  <p class="phase-desc">Voorlaatste remstap met diepe triple flexion om zwaartepunt te verlagen en snelheid te breken.</p>
+                </div>
+                <div class="phase-step is-emerald">
+                  <span class="phase-num">FASE 3</span>
+                  <h3 class="phase-name">Wending (FFC)</h3>
+                  <p class="phase-desc">Plantvoet stopt restsnelheid; bekken en romp draaien richting uitgang zonder knievalgus.</p>
+                </div>
+                <div class="phase-step is-emerald">
+                  <span class="phase-num">FASE 4</span>
+                  <h3 class="phase-name">Heracceleratie (AFC)</h3>
+                  <p class="phase-desc">Krachtige horizontale afzet en eerste uitstap parallel aan de nieuwe looprichting.</p>
+                </div>
+              </div>
+            </div>
+
+            <aside class="coach-guide" aria-label="Werkwijze voor trainers">
+              <span class="kicker" style="margin-bottom: 2px;">Instructie voor trainers</span>
+              <h3 class="card-title">In 5 stappen naar een scherpe analyse</h3>
+              <ol class="coach-steps">
+                <li>
+                  <span class="step-badge">1</span>
+                  <span><strong>Upload je video</strong> (MP4 of MOV, gefilmd vanaf de zijkant of diagonaal-voorzijde rond het keerpunt).</span>
+                </li>
+                <li>
+                  <span class="step-badge">2</span>
+                  <span><strong>Kies speler &amp; categorie</strong> (U10, U15 of U18) zodat alle coachingsaanwijzingen direct aansluiten.</span>
+                </li>
+                <li>
+                  <span class="step-badge">3</span>
+                  <span><strong>Spoel beeld voor beeld</strong> (0.25× slow motion + 1-frame knoppen) naar de 4 sleutelmomenten en markeer ze.</span>
+                </li>
+                <li>
+                  <span class="step-badge">4</span>
+                  <span><strong>Beoordeel elk moment</strong> (0, 1 of 2 punten) en vink eventuele geobserveerde techniekfouten aan.</span>
+                </li>
+                <li>
+                  <span class="step-badge">5</span>
+                  <span><strong>Exporteer het 1-pagina PDF-rapport</strong> met kwaliteitsprofiel en gerichte oefenstof voor op het veld.</span>
+                </li>
+              </ol>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SPELERGEGEVENS, LEEFTIJDSCATEGORIE & LIVE SCORE HUD -->
+      <section class="deck-grid" aria-label="Spelergegevens en totaalscore">
+        <!-- Left: Player & Category -->
+        <div class="card">
+          <span class="kicker">Spelerprofiel &amp; Doelgroep</span>
+          <h2 class="section-title">Spelergegevens &amp; Leeftijdscategorie</h2>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="input-player-name">Naam speler</label>
+              <input class="input" type="text" id="input-player-name" placeholder="Bijv. Daan van Dijk" oninput="handlePlayerFieldChange()">
+            </div>
+            <div class="field">
+              <label for="input-team">Team / Club</label>
+              <input class="input" type="text" id="input-team" placeholder="Bijv. JO15-1" oninput="handlePlayerFieldChange()">
+            </div>
+            <div class="field">
+              <label for="input-date">Datum analyse</label>
+              <input class="input" type="date" id="input-date" onchange="handlePlayerFieldChange()">
+            </div>
+            <div class="field">
+              <span class="field-label">Getest plantbeen</span>
+              <div class="leg-toggle" role="group" aria-label="Getest plantbeen">
+                <button type="button" class="leg-btn" id="leg-btn-links" aria-pressed="false" onclick="setTestedLeg('Links')">Links</button>
+                <button type="button" class="leg-btn" id="leg-btn-rechts" aria-pressed="true" onclick="setTestedLeg('Rechts')">Rechts</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: var(--space-md);">
+            <span class="field-label">Leeftijdscategorie (past coaching cues &amp; trainingsadvies aan)</span>
+            <div class="age-selector" role="group" aria-label="Leeftijdscategorie">
+              <button type="button" class="age-card" id="age-btn-U10" aria-pressed="false" onclick="setAgeCategory('U10')">
+                <div class="age-badge"><span>U10</span><span>Basis</span></div>
+                <div class="age-focus">Plezier, speelse balans &amp; zacht landen</div>
+              </button>
+              <button type="button" class="age-card" id="age-btn-U15" aria-pressed="true" onclick="setAgeCategory('U15')">
+                <div class="age-badge"><span>U15</span><span>Groeispurt</span></div>
+                <div class="age-focus">Kniestabiliteit, controle &amp; rompbalans</div>
+              </button>
+              <button type="button" class="age-card" id="age-btn-U18" aria-pressed="false" onclick="setAgeCategory('U18')">
+                <div class="age-badge"><span>U18</span><span>Prestatie</span></div>
+                <div class="age-focus">Aanloopsnelheid &amp; krachtige afzet</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Quality HUD -->
+        <div class="status-card score-hud" id="hud-card" data-status="neutral">
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap;">
+              <span class="kicker" style="margin: 0;">Live Bewegingskwaliteit</span>
+              <span class="chip" id="hud-profile-chip" data-status="info">Nog niet volledig gescoord</span>
+            </div>
+
+            <div class="score-main-row" style="margin-top: var(--space-sm);">
+              <div>
+                <span class="score-big" id="hud-total-score">0</span>
+                <span class="score-denom"> / 8 pt</span>
+              </div>
+              <span style="font-size: 0.88rem; color: var(--on-surface-variant);" id="hud-progress-text">
+                0 van 4 sleutelmomenten gescoord
+              </span>
+            </div>
+
+            <div class="range-band-wrap" aria-label="Referentieband bewegingskwaliteit">
+              <div class="range-track" title="Kwaliteitsbanden: 0-3 Rood, 4-6 Oranje, 7-8 Groen">
+                <div class="range-seg-red"></div>
+                <div class="range-seg-amber"></div>
+                <div class="range-seg-green"></div>
+              </div>
+              <div class="range-bar-fill">
+                <div class="range-bar-progress" id="hud-progress-bar"></div>
+              </div>
+              <div class="range-legend">
+                <span>0–3 pt: Verbetering nodig</span>
+                <span>4–6 pt: Aandachtspunten</span>
+                <span>7–8 pt: Optimaal</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <span class="field-label" style="display: block; margin-bottom: 6px;">Deelscores per sleutelmoment</span>
+            <div class="mini-km-strip">
+              <div class="mini-km-pill" id="mini-km-1"><span class="mk-label">KM 1 · PFC</span><span class="mk-val">—</span></div>
+              <div class="mini-km-pill" id="mini-km-2"><span class="mk-label">KM 2 · FFC Land</span><span class="mk-val">—</span></div>
+              <div class="mini-km-pill" id="mini-km-3"><span class="mk-label">KM 3 · Diepste</span><span class="mk-val">—</span></div>
+              <div class="mini-km-pill" id="mini-km-4"><span class="mk-label">KM 4 · AFC</span><span class="mk-val">—</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. VIDEOSPELER & FRAME-NAUWKEURIGE BEDIENING -->
+      <section class="card video-workspace" aria-labelledby="video-heading">
+        <div class="video-top-row">
+          <div>
+            <span class="kicker">Video-Analysemodule</span>
+            <h2 class="section-title" id="video-heading">Videospeler &amp; Slow-Motion Beeldbediening</h2>
+          </div>
+          <div style="display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+            <label for="fps-select" class="field-label" style="margin: 0;">Framerate:</label>
+            <select id="fps-select" class="input" style="width: auto; min-height: 38px; padding: 4px 10px;" onchange="setVideoFps(this.value)">
+              <option value="30">30 fps (standaard)</option>
+              <option value="60">60 fps (high-speed)</option>
+              <option value="25">25 fps (PAL)</option>
+            </select>
+            <label class="btn btn-primary" for="video-file-input" style="cursor: pointer;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Video kiezen (MP4/MOV)
+            </label>
+            <input type="file" id="video-file-input" accept="video/mp4,video/quicktime,video/webm,video/*" style="display: none;" onchange="handleVideoFileSelect(this)">
+          </div>
+        </div>
+
+        <div class="upload-dropzone" id="video-dropzone" tabindex="0" role="button" aria-label="Sleep hier een MP4 of MOV video naartoe of klik om te kiezen" onclick="triggerVideoInput()" onkeydown="handleDropzoneKey(event)">
+          <strong style="color: var(--on-surface);">Sleep hier een speler-video (.mp4 / .mov) naartoe</strong>
+          <div style="font-size: 0.85rem; color: var(--on-surface-variant); margin-top: 2px;" id="video-file-label">
+            Video blijft lokaal op dit apparaat en wordt niet geüpload. Ondersteunt 0.25× slow motion en beeld-voor-beeld navigatie.
+          </div>
+        </div>
+
+        <div class="video-stage">
+          <video id="cod-video" playsinline style="display: none;" ontimeupdate="updateVideoTimeReadout()" onloadedmetadata="handleVideoLoaded()" onplay="updatePlayButtonState()" onpause="updatePlayButtonState()"></video>
+          <div class="video-empty-overlay" id="video-empty-overlay">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="opacity: 0.8;"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 16 12 10 15 10 9"/></svg>
+            <div style="font-family: var(--font-headline); font-weight: 700; font-size: 1.05rem; margin-top: var(--space-xs);">Nog geen video geladen</div>
+            <p>Kies hierboven een MP4- of MOV-bestand om de slow-motion speler te gebruiken, of beoordeel direct aan de hand van de 4 onderstaande houdingsschema's.</p>
+          </div>
+        </div>
+
+        <div class="scrubber-row">
+          <label for="video-scrubber" class="field-label" style="margin: 0; white-space: nowrap;">Tijdlijn</label>
+          <input type="range" id="video-scrubber" min="0" max="100" step="0.001" value="0" disabled oninput="scrubVideo(this.value)">
+          <span class="timecode-readout" id="video-time-readout">00:00.00 · F0</span>
+        </div>
+
+        <div class="controls-bar">
+          <div class="ctrl-group">
+            <button type="button" class="btn btn-ghost" id="btn-frame-back" disabled onclick="stepFrame(-1)" title="1 frame terug (Pijltje links)">
+              ⏪ 1 frame
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-play-pause" disabled onclick="togglePlayPause()">
+              ▶ Afspelen
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-frame-fwd" disabled onclick="stepFrame(1)" title="1 frame vooruit (Pijltje rechts)">
+              ⏩ 1 frame
+            </button>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="field-label" style="margin: 0;">Snelheid:</span>
+            <div class="speed-group" role="group" aria-label="Afspeelsnelheid">
+              <button type="button" class="speed-btn" id="speed-025" aria-pressed="false" onclick="setPlaybackSpeed(0.25)">0.25×</button>
+              <button type="button" class="speed-btn" id="speed-050" aria-pressed="true" onclick="setPlaybackSpeed(0.5)">0.5×</button>
+              <button type="button" class="speed-btn" id="speed-100" aria-pressed="false" onclick="setPlaybackSpeed(1.0)">1.0×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bookmark-row">
+          <span class="bookmark-label">Markeer huidig beeld als sleutelmoment:</span>
+          <button type="button" class="bookmark-btn" id="bm-btn-1" disabled onclick="bookmarkOrJumpKM(1)">📌 KM 1 (PFC)</button>
+          <button type="button" class="bookmark-btn" id="bm-btn-2" disabled onclick="bookmarkOrJumpKM(2)">📌 KM 2 (FFC Landing)</button>
+          <button type="button" class="bookmark-btn" id="bm-btn-3" disabled onclick="bookmarkOrJumpKM(3)">📌 KM 3 (Diepste punt)</button>
+          <button type="button" class="bookmark-btn" id="bm-btn-4" disabled onclick="bookmarkOrJumpKM(4)">📌 KM 4 (AFC Uitstap)</button>
+        </div>
+      </section>
+
+      <!-- 5. VIER SLEUTELMOMENTEN ANALYSEKAARTEN -->
+      <section aria-labelledby="km-section-heading">
+        <div style="margin-bottom: var(--space-md);">
+          <span class="kicker">Bewegingsanalyse per Sleutelmoment</span>
+          <h2 class="section-title" id="km-section-heading">De 4 Sleutelmomenten van de 180°-wending</h2>
+          <p class="lede">Vergelijk de video op elk sleutelmoment met de optimale lichaamshouding (zij- en vooraanzicht), vink fouten aan en geef een score.</p>
+        </div>
+        <div class="km-grid" id="km-cards-container"></div>
+      </section>
+
+      <!-- 6. SAMENVATTING, KWALITEITSPROFIEL & TRAININGSTIPS -->
+      <section class="status-card" id="summary-card" data-status="neutral" aria-labelledby="summary-heading">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-md);">
+          <div>
+            <span class="kicker">Eindrapport &amp; Trainingsadvies</span>
+            <h2 class="section-title" id="summary-heading">Samenvatting &amp; Kwaliteitsprofiel</h2>
+          </div>
+          <div style="display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+            <span class="chip" id="summary-profile-badge" data-status="info">Beoordeling nog incompleet</span>
+            <span style="font-family: var(--font-headline); font-weight: 800; font-size: 1.4rem; font-variant-numeric: tabular-nums;" id="summary-score-val">0 / 8 pt</span>
+          </div>
+        </div>
+
+        <p style="margin: var(--space-sm) 0 0 0; color: var(--on-surface-variant);" id="summary-verdict-text">
+          Scoor alle 4 sleutelmomenten hierboven om het volledige bewegingsprofiel en gerichte veldoefeningen te genereren.
+        </p>
+
+        <div class="summary-grid">
+          <div class="summary-panel">
+            <h3>Geconstateerde aandachtspunten</h3>
+            <div id="summary-errors-container">
+              <p class="empty-note">Nog geen specifieke techniekfouten aangevinkt.</p>
+            </div>
+          </div>
+
+          <div class="summary-panel">
+            <h3 id="summary-tips-heading">Praktische trainingsadviezen (U15)</h3>
+            <div id="summary-tips-container"></div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: var(--space-md);">
+          <label for="coach-notes">Aanvullende notities trainer / afspraken volgende training</label>
+          <textarea class="notes-area" id="coach-notes" placeholder="Noteer hier specifieke observaties (bijv. verschil links vs. rechts, aanloopsnelheid, aandachtspunt warming-up)..." oninput="handlePlayerFieldChange()"></textarea>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); margin-top: var(--space-md);">
+          <span class="inline-toast" id="action-feedback" role="status" aria-live="polite"></span>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+            <button type="button" class="btn btn-outline" onclick="copyTextSummary()">
+              Kopieer samenvatting
+            </button>
+            <button type="button" class="btn btn-emerald" onclick="exportPdfReport()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              PDF Exporteer Rapport
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- WETENSCHAPPELIJKE VERANTWOORDING -->
+      <footer class="sources-footer">
+        <strong>Wetenschappelijke basis:</strong> Observatiepunten, sleutelmomenten en externe coachingsaanwijzingen zijn gebaseerd op biomechanisch onderzoek naar 180°-wendingsprestaties, voorlaatste-stap (PFC/APFC) remstrategieën, knievalguspreventie en jeugdvoetbalinterventies van onder meer Dos’Santos, Thomas, Comfort &amp; Jones (2018–2021), Hewit, Cronin &amp; Hume (2013), Santoro et al. (2021), Sasaki et al. (2011) en Kumahara et al. (2021).
+      </footer>
+    </main>
+
+    <!-- ============================================================
+         DEDICATED 1-PAGE PRINTABLE PDF REPORT
+         ============================================================ -->
+    <section class="print-only-report" id="print-report-container" aria-hidden="true"></section>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // DATA MODEL — Grounded in biomechanics sources (Dutch)
+    // =========================================================================
+    const AGE_CATEGORIES = {
+      U10: {
+        label: `U10`,
+        focusTitle: `Basis & Plezier / Zacht landen`,
+        summaryFocus: `Speelse bewegingsvariatie, stabiel en zacht landen zonder stijve knieën, en een natuurlijk laag zwaartepunt.`,
+        baseTip: `Verpak wendingsvormen in tikkertjes en estafettes (2× per week 10–15 min in de warming-up). Gebruik beeldende aanwijzingen ("zacht landen als een kat") zonder technische overbelasting.`
+      },
+      U15: {
+        label: `U15`,
+        focusTitle: `Groeispurt & Kniestabiliteit`,
+        summaryFocus: `Beheersing tijdens de groeispurt: voorkomen van knievalgus (naar binnen zakken) en rompzijwaartse overhelling door tijdig remmen in de PFC.`,
+        baseTip: `Integreer 2× per week een 20-minuten COD-techniekblok in de warming-up met focus op rompstabiliteit en knie-uitlijning ("knie boven teen"). Combineer met eenvoudige core- en balansvormen.`
+      },
+      U18: {
+        label: `U18`,
+        focusTitle: `Snelheid & Krachtige afzet`,
+        summaryFocus: `Hoge aanloopsnelheid combineren met explosieve horizontale rem- en afzetkrachten, korte grondcontacttijd (GCT) en vroegtijdige bekkenrotatie.`,
+        baseTip: `Train hoog-intensieve 180°-wendingen vanuit volledige sprintsnelheid met externe cues ("rem vroeg af", "duw de grond explosief weg"). Koppel aan excentrische kracht en horizontale plyometrie (bounds, broad jumps).`
+      }
+    };
+
+    const KEY_MOMENTS = [
+      {
+        id: 1,
+        code: `KM 1`,
+        shortLabel: `PFC Remstap`,
+        title: `Penultimate Foot Contact (PFC Touch-down)`,
+        subtitle: `Voorlaatste remstap vóór het keerpunt`,
+        observations: [
+          `De speler zet de voorlaatste voet vóór het lichaam uit en remt duidelijk af vóór de wending.`,
+          `Heup, knie en enkel buigen gelijktijdig (triple flexion) zodat het zwaartepunt zichtbaar zakt.`,
+          `De voet raakt de grond met een licht voorwaartse/horizontale remhoek (hak- of platvoetlanding) zonder dat de romp zijwaarts wegzakt.`
+        ],
+        errors: [
+          { id: `km1_e1`, label: `Te rechtop blijven — onvoldoende heup- en kniebuiging (hoog zwaartepunt)` },
+          { id: `km1_e2`, label: `Geen zichtbare snelheidsafname in de voorlaatste stap (remdruk komt te laat)` },
+          { id: `km1_e3`, label: `Remstap te dicht onder het lichaam geplaatst (weinig horizontale remkracht)` },
+          { id: `km1_e4`, label: `Romp valt voorover of klapt zijwaarts weg bij het remmen` }
+        ],
+        cues: {
+          U10: `"Maak jezelf klein als een keeper en rem zacht af vóór de pion!"`,
+          U15: `"Rem vroeg af op je voorlaatste stap en laat je heupen rustig zakken!"`,
+          U18: `"Klap vol op de rem vóór de lijn — heupen laag en druk je hak stevig naar voren!"`
+        },
+        drillAdvice: `Oefen "1-2 Stop & Go"-remvormen waarbij de nadruk ligt op een hoorbaar zachte, lage voorlaatste stap (PFC) vóór de keer-lijn.`
+      },
+      {
+        id: 2,
+        code: `KM 2`,
+        shortLabel: `FFC Landing`,
+        title: `Final Foot Contact (FFC Initial Contact)`,
+        subtitle: `Eerste grondcontact van de plantvoet op het keerpunt`,
+        observations: [
+          `Bekken, romp en plantvoet draaien al deels in richting de nieuwe looprichting vóór of bij landing.`,
+          `De knie landt licht gebogen en actief (geen gestrekte of "stijve" knie) in lijn boven de voet.`,
+          `De romp helt licht mee naar de binnenzijde van de bocht (richting nieuwe richting), niet zijwaarts weg.`
+        ],
+        errors: [
+          { id: `km2_e1`, label: `Gestrekte/stijve knie bij landing (verhoogde schokbelasting op de knie)` },
+          { id: `km2_e2`, label: `Directe knievalgus (knie zakt naar binnen) bij het eerste grondcontact` },
+          { id: `km2_e3`, label: `Romp leunt zijwaarts weg van de nieuwe looprichting (lateral trunk flexion)` },
+          { id: `km2_e4`, label: `Voet en heupen staan nog recht vooruit i.p.v. al deels ingedraaid` }
+        ],
+        cues: {
+          U10: `"Zet je voet stevig maar zacht neer en kijk alvast naar waar je heen wilt!"`,
+          U15: `"Draai je borst en heupen alvast mee en houd je knie recht boven je teen!"`,
+          U18: `"Draai je bekken vóór contact in en land actief met gebogen knie richting de uitgang!"`
+        },
+        drillAdvice: `Gebruik "Pre-turn Plant"-drills op 70% snelheid: geef een visueel signaal achter de speler zodat bekken en schouders vóór het voetcontact indraaien.`
+      },
+      {
+        id: 3,
+        code: `KM 3`,
+        shortLabel: `Diepste punt`,
+        title: `FFC Peak Flexion / Mid-Stance`,
+        subtitle: `Diepste punt en omkeermoment van de wending`,
+        observations: [
+          `Stabiele, diepe buiging in enkel, knie en heup met een laag zwaartepunt op het omkeerpunt.`,
+          `De knie blijft netjes in lijn boven de voorvoet — geen naar binnen knikken (valgus) of heupendorotatie.`,
+          `Armen blijven compact bij het lichaam en de romp is stabiel gericht naar de uitgang zonder lang "blijven hangen".`
+        ],
+        errors: [
+          { id: `km3_e1`, label: `Dynamische knievalgus op het diepste punt (knie knikt zichtbaar naar binnen)` },
+          { id: `km3_e2`, label: `Sterke zijwaartse rompoverhelling buiten het steunvlak` },
+          { id: `km3_e3`, label: `Te lang blijven hangen op de plantvoet (lange grondcontacttijd / trage overgang)` },
+          { id: `km3_e4`, label: `Armen zwaaien wijd uit (verlies aan balans en rotatiesnelheid)` }
+        ],
+        cues: {
+          U10: `"Blijf sterk als een veer met je handen dicht bij je lichaam — niet wiebelen!"`,
+          U15: `"Houd je knie recht boven je voet en houd je bovenlichaam strak richting het veld!"`,
+          U18: `"Laag zwaartepunt, veer kort en explosief — geen milliseconde verliezen op het diepste punt!"`
+        },
+        drillAdvice: `Doe excentrische enkelbenige landingen + snelle "Bounce-back"-sprongen zijwaarts met directe kniestabilisatie (miniband of spiegel/video-feedback).`
+      },
+      {
+        id: 4,
+        code: `KM 4`,
+        shortLabel: `AFC Uitstap`,
+        title: `FFC Toe-off & AFC (Heracceleratie)`,
+        subtitle: `Afzet van de plantvoet en eerste uitstap in de nieuwe richting`,
+        observations: [
+          `Het afzetbeen (plantbeen) strekt krachtig en duwt de heupen horizontaal weg (niet omhoog springen).`,
+          `De eerste uitstapvoet (AFC) landt direct parallel en rechtuit in de nieuwe looprichting.`,
+          `De romp helt actief voorover in sprintpositie met krachtige arminzet en kort grondcontact.`
+        ],
+        errors: [
+          { id: `km4_e1`, label: `Afzet is te verticaal (speler "springt omhoog" i.p.v. horizontaal weg te duwen)` },
+          { id: `km4_e2`, label: `Onvolledige strekking van het afzetbeen bij toe-off (weinig voortstuwing)` },
+          { id: `km4_e3`, label: `Eerste uitstapvoet (AFC) landt schuin (>15–30° gedraaid) i.p.v. recht vooruit` },
+          { id: `km4_e4`, label: `Romp blijft te rechtop of helt achterover bij de eerste sprintpas` }
+        ],
+        cues: {
+          U10: `"Duw de grond weg en schiet als een raket terug naar de overkant!"`,
+          U15: `"Duw jezelf laag en naar voren weg — eerste stap kaarsrecht op de lijn!"`,
+          U18: `"Duw de grond explosief achter je weg, strek volledig en val voorover in je sprint!"`
+        },
+        drillAdvice: `Train schuine afzetstarts (wall-drives en horizontale skippings/bounds) met een tape-lijn op het gras zodat de eerste uitstap (AFC) kaarsrecht landt.`
+      }
+    ];
+
+    // =========================================================================
+    // CRISP DUAL-VIEW BIOMECHANICAL SVG DIAGRAMS (Zijaanzicht & Vooraanzicht)
+    // Uses only CSS custom properties (--primary, --tertiary, --on-surface, etc.)
+    // =========================================================================
+    function getKeyMomentSvg(kmId) {
+      if (kmId === 1) {
+        return `<svg viewBox="0 0 560 205" role="img" aria-label="Houdingsdiagram sleutelmoment 1: voorlaatste remstap in zij- en vooraanzicht">
+          <line x1="14" y1="172" x2="262" y2="172" stroke="var(--outline)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="298" y1="172" x2="546" y2="172" stroke="var(--outline)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="280" y1="12" x2="280" y2="192" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+          <!-- Sagittal direction -->
+          <path d="M 30 22 L 95 22" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="95,18 103,22 95,26" fill="var(--primary)"/>
+          <text x="30" y="15" font-family="var(--font-label)" font-size="9.5" font-weight="700" fill="var(--primary)">AANLOOP → KEERPUNT</text>
+
+          <!-- Sagittal Trail leg -->
+          <polyline points="118,108 86,136 58,167 48,172" fill="none" stroke="var(--on-surface-variant)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Sagittal PFC Braking leg -->
+          <polyline points="118,108 152,134 176,169 191,164" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Sagittal Trunk & Head -->
+          <line x1="118" y1="108" x2="112" y2="62" stroke="var(--on-surface)" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="114" cy="44" r="10.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="3"/>
+          <!-- Sagittal Arm -->
+          <polyline points="112,66 94,88 114,94" fill="none" stroke="var(--on-surface-variant)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Joint nodes -->
+          <circle cx="118" cy="108" r="4.5" fill="var(--tertiary)"/>
+          <circle cx="152" cy="134" r="4.5" fill="var(--tertiary)"/>
+          <circle cx="176" cy="169" r="4" fill="var(--primary)"/>
+          <!-- COM lower arrow -->
+          <circle cx="118" cy="100" r="4" fill="none" stroke="var(--data-3)" stroke-width="2"/>
+          <path d="M 136 86 L 136 108" stroke="var(--data-3)" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="132,107 136,114 140,107" fill="var(--data-3)"/>
+          <text x="143" y="96" font-family="var(--font-label)" font-size="9" font-weight="700" fill="var(--warning)">COM zakt</text>
+          <!-- Braking GRF Vector -->
+          <path d="M 176 172 L 132 135" stroke="var(--tertiary)" stroke-width="2.8" stroke-linecap="round"/>
+          <polygon points="128,132 137,133 132,140" fill="var(--tertiary)"/>
+          <text x="165" y="191" font-family="var(--font-label)" font-size="9" font-weight="700" fill="var(--secondary)" text-anchor="middle">Triple flexion + remvector</text>
+
+          <!-- Frontal View -->
+          <text x="422" y="15" font-family="var(--font-label)" font-size="9.5" font-weight="700" fill="var(--on-surface-variant)" text-anchor="middle">STABIELE FRONTALE UITLIJNING</text>
+          <!-- Dashed alignment guide -->
+          <line x1="438" y1="95" x2="438" y2="174" stroke="var(--tertiary)" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <!-- Pelvis -->
+          <line x1="406" y1="108" x2="438" y2="108" stroke="var(--on-surface)" stroke-width="5" stroke-linecap="round"/>
+          <!-- Left swing leg -->
+          <polyline points="406,108 398,136 396,158" fill="none" stroke="var(--on-surface-variant)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Right PFC leg -->
+          <polyline points="438,108 438,139 438,170 448,172" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Trunk & Shoulders -->
+          <line x1="422" y1="108" x2="422" y2="62" stroke="var(--on-surface)" stroke-width="6" stroke-linecap="round"/>
+          <line x1="400" y1="64" x2="444" y2="64" stroke="var(--on-surface)" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="422" cy="44" r="10.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="3"/>
+          <!-- Arms -->
+          <polyline points="400,64 390,88 398,100" fill="none" stroke="var(--on-surface-variant)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="444,64 454,88 446,100" fill="none" stroke="var(--on-surface-variant)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="438" cy="139" r="4.5" fill="var(--tertiary)"/>
+          <text x="422" y="191" font-family="var(--font-label)" font-size="9" font-weight="700" fill="var(--secondary)" text-anchor="middle">Bekken recht · Knie boven voet</text>
+        </svg>`;
+      }
+      if (kmId === 2) {
+        return `<svg viewBox="0 0 560 205" role="img" aria-label="Houdingsdiagram sleutelmoment 2: landing plantvoet in zij- en vooraanzicht">
+          <line x1="14" y1="172" x2="262" y2="172" stroke="var(--outline)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="298" y1="172" x2="546" y2="172" stroke="var(--outline)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="280" y1="12" x2="280" y2="192" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <!-- Turning line marker -->
+          <rect x="192" y="166" width="4" height="10" fill="var(--error)"/>
+
+          <!-- Direction -->
+          <path d="M 105 22 L 42 22" stroke="var(--tertiary)" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="42,18 34,22 42,26" fill="var(--tertiary)"/>
+          <text x="110" y="25" font-family="var(--font-label)" font-size="9.5" font-weight="700" fill="var(--secondary)">← INDRAAIEN NAAR UITGANG</text>
+
+          <!-- Trail leg -->
+          <polyline points="124,110 105,140 84,162" fill="none" stroke="var(--on-surface-variant)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- FFC Plant leg ahead of COM (active flexion) -->
+          <polyline points="124,110 162,137 188,170 204,171" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Trunk slightly leaned inward -->
+          <line x1="124" y1="110" x2="110" y2="66" stroke="var(--on-surface)" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="107" cy="47" r="10.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="3"/>
+          <polyline points="110,70 96,92 114,96" fill="none" stroke="var(--on-surface-variant)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Pelvis pre-rotation arc -->
+          <path d="M 104 106 C 114 96, 136 96, 144 106" fill="none" stroke="var(--tertiary)" stroke-width="2" stroke-dasharray="3 2"/>
+          <polygon points="102,108 109,107 104,101" fill="var(--tertiary)"/>
+          <circle cx="162" cy="137" r="4.5" fill="var(--tertiary)"/>
+          <text x="155" y="102" font-family="var(--font-label)" font-size="8.5" font-weight="700" fill="var(--secondary)">Actieve kniebuiging</text>
+          <text x="138" y="191" font-family="var(--font-label)" font-size="9" font-weight="700" fill="var(--primary)" text-anchor="middle">Plantvoet vóór COM + bekkenrotatie</text>
+
+          <!-- Frontal View -->
+          <text x="422" y="15" font-family="var(--font-label)" font-size="9.5" font-weight="700" fill="var(--secondary)" text-anchor="middle">← MEDIALE ROMPNEIGING</text>
+          <!-- Alignment line hip to ankle -->
+          <line x1="436" y1="110" x2="478" y2="171" stroke="var(--tertiary)" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <!-- Pelvis -->
+          <line x1="406" y1="110" x2="436" y2="110" stroke="var(--on-surface)" stroke-width="5" stroke-linecap="round"/>
+          <!-- Free leg -->
+          <polyline points="406,110 392,140 384,162" fill="none" stroke="var(--on-surface-variant)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Plant leg wide foot plant, NO valgus -->
+          <polyline points="436,110 457,140 478,170 490,171" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Trunk angled medially toward exit -->
+          <line x1="421" y1="110" x2="404" y2="66" stroke="var(--on-surface)" stroke-width="6" stroke-linecap="round"/>
+          <line x1="384" y1="68" x2="424" y2="64" stroke="var(--on-surface)" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="400" cy="47" r="10.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="3"/>
+          <circle cx="457" cy="140" r="4.5" fill="var(--tertiary)"/>
+          <text x="498" y="138" font-family="var(--font-label)" font-size="8.5" font-weight="700" fill="var(--secondary)">Geen valgus</text>
+          <text x="422" y="191" font-family="var(--font-label)" font-size="9" font-weight="700" fill="var(--secondary)" text-anchor="middle">Heup-knie-enkel in één lijn</text>
+        </svg>`;
+      }
+      if (kmId === 3) {
+        return `<svg viewBox="0 0 560 205" role="img" aria-label="Houdingsdiagram sleutelmoment 3: diepste punt van de wending in zij- en vooraanzicht">
+          <line x1="14" y1="172" x2="262" y2="172" stroke="var(--outline)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="298" y1="172" x2="546" y2="172" stroke="var(--outline)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="280" y1="12" x2="280" y2="192" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <rect x="172" y="166" width="4" height="10" fill="var(--error)"/>
+
+          <text x="138" y="18" font-family="var(--font-label)" font-size="9.5" font-weight="700" fill="var(--primary)" text-anchor="middle">OMKEERPUNT (v = 0 m/s) · LAAGSTE COM</text>
+
+          <!-- Sagittal Deep Mid-Stance -->
+          <!-- Free leg compact -->
+          <polyline points="132,126 112,148 96,158" fill="none" stroke="var(--on-surface-variant)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Deeply flexed FFC plant leg -->
+          <polyline points="132,126 168,142 164,170 182,171" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Trunk inclined toward exit -->
+          <line x1="132" y1="126" x2="104" y2="84" stroke="var(--on-surface)" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="96" cy="66" r="10.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="3"/>
+          <!-- Compact arms -->
+          <polyline points="104,88 118,104 102,108" fill="none" stroke="var(--tertiary)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- COM -->
+          <circle cx="132" cy="120" r="5" fill="none" stroke="var(--data-3)" stroke-width="2"/>
+          <line x1="126" y1="120" x2="138" y2="120" stroke="var(--data-3)" stroke-width="1.5"/>
+          <circle cx="168" cy="142" r="4.5" fill="var(--tertiary)"/>
+          <text x="150" y="106" font-family="var(--font-label)" font-size="8.5" font-weight="700" fill="var(--warning)">COM laag</text>
+          <text x="138" y="191" font-family="var(--font-label)" font-size="9" font-weight="700" fill="var(--primary)" text-anchor="middle">Diepe buiging + armen compact</text>
+
+          <!-- Frontal View -->
+          <text x="422" y="18" font-family="var(--font-label)" font-size="9.5" font-weight="700" fill="var(--secondary)" text-anchor="middle">STABIELE KNIE &amp; ROMPCONTROLE</text>
+          <line x1="464" y1="120" x2="464" y2="174" stroke="var(--tertiary)" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <!-- Pelvis -->
+          <line x1="408" y1="126" x2="436" y2="126" stroke="var(--on-surface)" stroke-width="5" stroke-linecap="round"/>
+          <!-- Free leg -->
+          <polyline points="408,126 392,148 384,164" fill="none" stroke="var(--on-surface-variant)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Plant leg -->
+          <polyline points="436,126 458,146 464,170 476,171" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Trunk -->
+          <line x1="422" y1="126" x2="404" y2="82" stroke="var(--on-surface)" stroke-width="6" stroke-linecap="round"/>
+          <line x1="386" y1="84" x2="422" y2="80" stroke="var(--on-surface)" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="400" cy="63" r="10.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="3"/>
+          <!-- Compact arms -->
+          <polyline points="386,84 382,102 396,104" fill="none" stroke="var(--tertiary)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="422,80 426,98 412,102" fill="none" stroke="var(--tertiary)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="458" cy="146" r="4.5" fill="var(--tertiary)"/>
+          <text x="422" y="191" font-family="var(--font-label)" font-size="9" font-weight="700" fill="var(--secondary)" text-anchor="middle">Knie stabiel · Snelle overgang</text>
+        </svg>`;
+      }
+      // KM 4
+      return `<svg viewBox="0 0 560 205" role="img" aria-label="Houdingsdiagram sleutelmoment 4: afzet en eerste uitstap in zij- en vooraanzicht">
+        <line x1="14" y1="172" x2="262" y2="172" stroke="var(--outline)" stroke-width="2" stroke-linecap="round"/>
+        <line x1="298" y1="172" x2="546" y2="172" stroke="var(--outline)" stroke-width="2" stroke-linecap="round"/>
+        <line x1="280" y1="12" x2="280" y2="192" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+        <!-- Direction -->
+        <path d="M 110 22 L 42 22" stroke="var(--tertiary)" stroke-width="2.2" stroke-linecap="round"/>
+        <polygon points="42,18 34,22 42,26" fill="var(--tertiary)"/>
+        <text x="116" y="25" font-family="var(--font-label)" font-size="9.5" font-weight="700" fill="var(--secondary)">← EXPLOSIEVE HERACCELERATIE</text>
+
+        <!-- Trail FFC Toe-off leg (full extension) -->
+        <polyline points="146,108 178,139 206,166 216,172" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- First Accelerating Foot Contact (AFC) -->
+        <polyline points="146,108 108,134 90,170 72,171" fill="none" stroke="var(--tertiary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Aggressive forward sprint lean -->
+        <line x1="146" y1="108" x2="108" y2="74" stroke="var(--on-surface)" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="94" cy="59" r="10.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="3"/>
+        <!-- Active arm drive -->
+        <polyline points="108,76 88,88 74,74" fill="none" stroke="var(--on-surface-variant)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="108,76 134,86 146,98" fill="none" stroke="var(--on-surface-variant)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Horizontal propulsive force vector -->
+        <path d="M 216 172 L 154 126" stroke="var(--tertiary)" stroke-width="2.8" stroke-linecap="round"/>
+        <polygon points="150,122 159,124 153,131" fill="var(--tertiary)"/>
+        <text x="196" y="130" font-family="var(--font-label)" font-size="8.5" font-weight="700" fill="var(--secondary)">Horizontale</text>
+        <text x="196" y="140" font-family="var(--font-label)" font-size="8.5" font-weight="700" fill="var(--secondary)">afzetkracht</text>
+        <text x="138" y="191" font-family="var(--font-label)" font-size="9" font-weight="700" fill="var(--secondary)" text-anchor="middle">Volle strekking + voorwaartse sprintlijn</text>
+
+        <!-- Frontal / Alignment View -->
+        <text x="422" y="18" font-family="var(--font-label)" font-size="9.5" font-weight="700" fill="var(--secondary)" text-anchor="middle">UITSTAP PARALLEL AAN LOOPLIJN</text>
+        <!-- Parallel travel track guides -->
+        <line x1="396" y1="154" x2="396" y2="180" stroke="var(--tertiary)" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <line x1="442" y1="154" x2="442" y2="180" stroke="var(--tertiary)" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <!-- Pelvis square -->
+        <line x1="406" y1="110" x2="434" y2="110" stroke="var(--on-surface)" stroke-width="5" stroke-linecap="round"/>
+        <!-- Trail push-off leg -->
+        <polyline points="434,110 438,140 442,166" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- AFC front leg parallel -->
+        <polyline points="406,110 398,139 396,170 396,176" fill="none" stroke="var(--tertiary)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Trunk & arms -->
+        <line x1="420" y1="110" x2="418" y2="66" stroke="var(--on-surface)" stroke-width="6" stroke-linecap="round"/>
+        <line x1="396" y1="68" x2="440" y2="68" stroke="var(--on-surface)" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="418" cy="48" r="10.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="3"/>
+        <polyline points="396,68 386,88 394,74" fill="none" stroke="var(--on-surface-variant)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="440,68 450,88 442,102" fill="none" stroke="var(--on-surface-variant)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="422" y="191" font-family="var(--font-label)" font-size="9" font-weight="700" fill="var(--secondary)" text-anchor="middle">1e uitstap (AFC) kaarsrecht · Korte GCT</text>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let appState = {
+      playerName: ``,
+      team: ``,
+      date: new Date().toISOString().slice(0, 10),
+      testedLeg: `Rechts`,
+      ageCategory: `U15`,
+      scores: { 1: null, 2: null, 3: null, 4: null },
+      checkedErrors: {},
+      notes: ``,
+      bookmarks: { 1: null, 2: null, 3: null, 4: null },
+      introExpanded: true
+    };
+
+    let currentFps = 30;
+    let currentPlaybackSpeed = 0.5;
+    let currentVideoObjectUrl = null;
+
+    // =========================================================================
+    // INITIALIZATION & PERSISTENCE (Gemini Notebook Shim API)
+    // =========================================================================
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = {
+              playerName: typeof saved.playerName === `string` ? saved.playerName : ``,
+              team: typeof saved.team === `string` ? saved.team : ``,
+              date: typeof saved.date === `string` && saved.date ? saved.date : new Date().toISOString().slice(0, 10),
+              testedLeg: saved.testedLeg === `Links` ? `Links` : `Rechts`,
+              ageCategory: AGE_CATEGORIES[saved.ageCategory] ? saved.ageCategory : `U15`,
+              scores: saved.scores && typeof saved.scores === `object` ? { ...appState.scores, ...saved.scores } : appState.scores,
+              checkedErrors: saved.checkedErrors && typeof saved.checkedErrors === `object` ? saved.checkedErrors : {},
+              notes: typeof saved.notes === `string` ? saved.notes : ``,
+              bookmarks: saved.bookmarks && typeof saved.bookmarks === `object` ? { ...appState.bookmarks, ...saved.bookmarks } : appState.bookmarks,
+              introExpanded: typeof saved.introExpanded === `boolean` ? saved.introExpanded : true
+            };
+          }
+        } catch (err) {
+          // Safe fallback if state read fails
+        }
+      }
+
+      setupDropzone();
+      renderKeyMomentCards();
+      syncAllUI();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            playerName: appState.playerName,
+            team: appState.team,
+            date: appState.date,
+            testedLeg: appState.testedLeg,
+            ageCategory: appState.ageCategory,
+            scores: appState.scores,
+            checkedErrors: appState.checkedErrors,
+            notes: appState.notes,
+            bookmarks: appState.bookmarks,
+            introExpanded: appState.introExpanded
+          });
+        } catch (err) {
+          // Ignore transient persistence errors
+        }
+      }
+    }
+
+    // =========================================================================
+    // UI RENDERING & SYNCHRONIZATION
+    // =========================================================================
+    function renderKeyMomentCards() {
+      const container = document.getElementById(`km-cards-container`);
+      if (!container) return;
+
+      let html = ``;
+      for (let i = 0; i < KEY_MOMENTS.length; i++) {
+        const km = KEY_MOMENTS[i];
+        const obsItems = km.observations.map(function (o) {
+          return `<li>${escapeHtml(o)}</li>`;
+        }).join(``);
+
+        const errItems = km.errors.map(function (err) {
+          return `<label class="check-item" id="err-wrap-${err.id}">
+            <input type="checkbox" id="err-chk-${err.id}" onchange="toggleError('${err.id}')">
+            <span>${escapeHtml(err.label)}</span>
+          </label>`;
+        }).join(``);
+
+        html += `<article class="km-card" id="km-card-${km.id}">
+          <div class="km-header">
+            <div>
+              <span class="km-tag">${km.code} · ${escapeHtml(km.shortLabel)}</span>
+              <h3 class="card-title">${escapeHtml(km.title)}</h3>
+              <p class="km-subtitle">${escapeHtml(km.subtitle)}</p>
+            </div>
+            <button type="button" class="bookmark-btn" id="card-jump-${km.id}" style="display: none;" onclick="jumpToBookmark(${km.id})"></button>
+          </div>
+
+          <div class="diagram-box">
+            <div class="diagram-caption">
+              <span>Zijaanzicht (Sagittaal)</span>
+              <span>Vooraanzicht (Frontaal)</span>
+            </div>
+            ${getKeyMomentSvg(km.id)}
+          </div>
+
+          <div class="obs-block">
+            <h4>Waarop letten</h4>
+            <ul class="obs-list">${obsItems}</ul>
+          </div>
+
+          <div class="errors-block">
+            <h4>Meest voorkomende fouten</h4>
+            <div class="error-checklist">${errItems}</div>
+          </div>
+
+          <div>
+            <span class="field-label" style="display: block; margin-bottom: 6px;">Score sleutelmoment ${km.id}</span>
+            <div class="score-btn-group" role="group" aria-label="Score voor sleutelmoment ${km.id}">
+              <button type="button" class="score-btn" id="score-btn-${km.id}-2" data-val="2" aria-pressed="false" onclick="setKmScore(${km.id}, 2)">
+                <span>Goed / Kwalitatief</span>
+                <span class="sb-pts">2 punten</span>
+              </button>
+              <button type="button" class="score-btn" id="score-btn-${km.id}-1" data-val="1" aria-pressed="false" onclick="setKmScore(${km.id}, 1)">
+                <span>Kan beter</span>
+                <span class="sb-pts">1 punt</span>
+              </button>
+              <button type="button" class="score-btn" id="score-btn-${km.id}-0" data-val="0" aria-pressed="false" onclick="setKmScore(${km.id}, 0)">
+                <span>Aandachtspunt</span>
+                <span class="sb-pts">0 punten</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="cues-block">
+            <h4>Coachingsaanwijzingen op maat</h4>
+            <div id="cues-slot-${km.id}"></div>
+          </div>
+        </article>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function syncAllUI() {
+      const nameEl = document.getElementById(`input-player-name`);
+      const teamEl = document.getElementById(`input-team`);
+      const dateEl = document.getElementById(`input-date`);
+      const notesEl = document.getElementById(`coach-notes`);
+
+      if (nameEl) nameEl.value = appState.playerName;
+      if (teamEl) teamEl.value = appState.team;
+      if (dateEl) dateEl.value = appState.date;
+      if (notesEl) notesEl.value = appState.notes;
+
+      const legLinks = document.getElementById(`leg-btn-links`);
+      const legRechts = document.getElementById(`leg-btn-rechts`);
+      if (legLinks) legLinks.setAttribute(`aria-pressed`, appState.testedLeg === `Links` ? `true` : `false`);
+      if (legRechts) legRechts.setAttribute(`aria-pressed`, appState.testedLeg === `Rechts` ? `true` : `false`);
+
+      const ages = [`U10`, `U15`, `U18`];
+      for (let i = 0; i < ages.length; i++) {
+        const btn = document.getElementById(`age-btn-${ages[i]}`);
+        if (btn) btn.setAttribute(`aria-pressed`, appState.ageCategory === ages[i] ? `true` : `false`);
+      }
+
+      // Intro state
+      const introBody = document.getElementById(`intro-body`);
+      const introBtn = document.getElementById(`toggle-intro-btn`);
+      if (introBody && introBtn) {
+        introBody.style.display = appState.introExpanded ? `block` : `none`;
+        introBtn.setAttribute(`aria-expanded`, appState.introExpanded ? `true` : `false`);
+        introBtn.textContent = appState.introExpanded ? `Verberg uitleg` : `Toon uitleg`;
+      }
+
+      // Sync KM cards
+      for (let i = 0; i < KEY_MOMENTS.length; i++) {
+        const km = KEY_MOMENTS[i];
+        const score = appState.scores[km.id];
+        const card = document.getElementById(`km-card-${km.id}`);
+        if (card) {
+          if (score === null || score === undefined) {
+            card.removeAttribute(`data-score`);
+          } else {
+            card.setAttribute(`data-score`, String(score));
+          }
+        }
+
+        const vals = [2, 1, 0];
+        for (let v = 0; v < vals.length; v++) {
+          const sBtn = document.getElementById(`score-btn-${km.id}-${vals[v]}`);
+          if (sBtn) sBtn.setAttribute(`aria-pressed`, score === vals[v] ? `true` : `false`);
+        }
+
+        for (let e = 0; e < km.errors.length; e++) {
+          const err = km.errors[e];
+          const checked = Boolean(appState.checkedErrors[err.id]);
+          const chk = document.getElementById(`err-chk-${err.id}`);
+          const wrap = document.getElementById(`err-wrap-${err.id}`);
+          if (chk) chk.checked = checked;
+          if (wrap) {
+            if (checked) wrap.classList.add(`is-checked`);
+            else wrap.classList.remove(`is-checked`);
+          }
+        }
+
+        renderCueBoxForKm(km);
+        syncBookmarkButtonsForKm(km.id);
+      }
+
+      updateScoreAndSummary();
+      renderPrintReport();
+    }
+
+    function renderCueBoxForKm(km) {
+      const slot = document.getElementById(`cues-slot-${km.id}`);
+      if (!slot) return;
+      const activeAge = appState.ageCategory;
+      const otherAges = [`U10`, `U15`, `U18`].filter(function (a) { return a !== activeAge; });
+
+      const othersHtml = otherAges.map(function (age) {
+        return `<div class="cue-other-item"><strong>${age}:</strong> ${escapeHtml(km.cues[age])}</div>`;
+      }).join(``);
+
+      slot.innerHTML = `<div class="cue-active-box">
+        <span class="cue-active-label">Actieve cue (${activeAge} — ${escapeHtml(AGE_CATEGORIES[activeAge].focusTitle)})</span>
+        <p class="cue-active-quote">${escapeHtml(km.cues[activeAge])}</p>
+      </div>
+      <div class="cue-other-row">${othersHtml}</div>`;
+    }
+
+    function syncBookmarkButtonsForKm(kmId) {
+      const t = appState.bookmarks[kmId];
+      const bmBtn = document.getElementById(`bm-btn-${kmId}`);
+      const cardJump = document.getElementById(`card-jump-${kmId}`);
+      const hasMark = typeof t === `number` && !Number.isNaN(t);
+
+      if (bmBtn) {
+        if (hasMark) {
+          bmBtn.classList.add(`is-marked`);
+          bmBtn.textContent = `✓ KM ${kmId}: ${formatTime(t)}`;
+        } else {
+          bmBtn.classList.remove(`is-marked`);
+          const labels = { 1: `KM 1 (PFC)`, 2: `KM 2 (FFC Landing)`, 3: `KM 3 (Diepste punt)`, 4: `KM 4 (AFC Uitstap)` };
+          bmBtn.textContent = `📌 ${labels[kmId]}`;
+        }
+      }
+      if (cardJump) {
+        if (hasMark) {
+          cardJump.style.display = `inline-flex`;
+          cardJump.textContent = `▶ ${formatTime(t)}`;
+        } else {
+          cardJump.style.display = `none`;
+        }
+      }
+    }
+
+    function getScoreSummary() {
+      let total = 0;
+      let scoredCount = 0;
+      for (let i = 1; i <= 4; i++) {
+        const s = appState.scores[i];
+        if (s === 0 || s === 1 || s === 2) {
+          total += s;
+          scoredCount += 1;
+        }
+      }
+
+      let profile = {
+        status: `info`,
+        cardStatus: `neutral`,
+        badgeText: `Beoordeling nog incompleet`,
+        verdict: `Scoor alle 4 sleutelmomenten hierboven om het volledige kwaliteitsprofiel en gerichte trainingsadvies te zien.`,
+        barColor: `var(--primary)`
+      };
+
+      if (scoredCount === 4) {
+        if (total >= 7) {
+          profile = {
+            status: `ok`,
+            cardStatus: `ok`,
+            badgeText: `Groen: Optimale techniek`,
+            verdict: `Uitstekende 180°-wendingskwaliteit (${total}/8 pt). De speler remt tijdig af, bewaakt de knie-uitlijning en versnelt efficiënt uit de wending.`,
+            barColor: `var(--tertiary)`
+          };
+        } else if (total >= 4) {
+          profile = {
+            status: `warn`,
+            cardStatus: `warn`,
+            badgeText: `Oranje: Aandachtspunten`,
+            verdict: `Degelijke basis (${total}/8 pt), maar specifieke technische details (zoals diepere PFC-buiging, rompcontrole of richting van de eerste uitstap) verdienen gerichte bijsturing.`,
+            barColor: `var(--data-3)`
+          };
+        } else {
+          profile = {
+            status: `alert`,
+            cardStatus: `alert`,
+            badgeText: `Rood: Kwaliteitsverbetering nodig`,
+            verdict: `Prioriteit op techniekverbetering (${total}/8 pt). Verhoogde kans op snelheidsverlies en ongewenste kniebelasting; werk eerst op gecontroleerde snelheid aan de aangevinkte aandachtspunten.`,
+            barColor: `var(--error)`
+          };
+        }
+      } else if (scoredCount > 0) {
+        profile.badgeText = `Bezig (${scoredCount}/4 gescoord)`;
+      }
+
+      return { total, scoredCount, profile };
+    }
+
+    function updateScoreAndSummary() {
+      const { total, scoredCount, profile } = getScoreSummary();
+
+      // Update HUD
+      const hudCard = document.getElementById(`hud-card`);
+      const hudChip = document.getElementById(`hud-profile-chip`);
+      const hudTotal = document.getElementById(`hud-total-score`);
+      const hudProgText = document.getElementById(`hud-progress-text`);
+      const hudBar = document.getElementById(`hud-progress-bar`);
+
+      if (hudCard) hudCard.setAttribute(`data-status`, profile.cardStatus);
+      if (hudChip) {
+        hudChip.setAttribute(`data-status`, profile.status);
+        hudChip.textContent = profile.badgeText;
+      }
+      if (hudTotal) hudTotal.textContent = String(total);
+      if (hudProgText) hudProgText.textContent = `${scoredCount} van 4 sleutelmomenten gescoord`;
+      if (hudBar) {
+        const pct = Math.round((total / 8) * 100);
+        hudBar.style.width = `${pct}%`;
+        hudBar.style.backgroundColor = profile.barColor;
+      }
+
+      for (let i = 1; i <= 4; i++) {
+        const pill = document.getElementById(`mini-km-${i}`);
+        if (!pill) continue;
+        const valEl = pill.querySelector(`.mk-val`);
+        const s = appState.scores[i];
+        if (s === 0 || s === 1 || s === 2) {
+          pill.setAttribute(`data-score`, String(s));
+          if (valEl) valEl.textContent = `${s}/2`;
+        } else {
+          pill.removeAttribute(`data-score`);
+          if (valEl) valEl.textContent = `—`;
+        }
+      }
+
+      // Update Summary section
+      const sumCard = document.getElementById(`summary-card`);
+      const sumBadge = document.getElementById(`summary-profile-badge`);
+      const sumScore = document.getElementById(`summary-score-val`);
+      const sumVerdict = document.getElementById(`summary-verdict-text`);
+      const sumTipsHead = document.getElementById(`summary-tips-heading`);
+
+      if (sumCard) sumCard.setAttribute(`data-status`, profile.cardStatus);
+      if (sumBadge) {
+        sumBadge.setAttribute(`data-status`, profile.status);
+        sumBadge.textContent = profile.badgeText;
+      }
+      if (sumScore) sumScore.textContent = `${total} / 8 pt`;
+      if (sumVerdict) sumVerdict.textContent = profile.verdict;
+      if (sumTipsHead) sumTipsHead.textContent = `Praktische trainingsadviezen (${appState.ageCategory})`;
+
+      // Compile detected errors & targeted tips
+      const detected = [];
+      const kmTips = [];
+      for (let i = 0; i < KEY_MOMENTS.length; i++) {
+        const km = KEY_MOMENTS[i];
+        let kmHasIssue = false;
+        for (let e = 0; e < km.errors.length; e++) {
+          const err = km.errors[e];
+          if (appState.checkedErrors[err.id]) {
+            detected.push({ kmCode: km.code, text: err.label });
+            kmHasIssue = true;
+          }
+        }
+        const s = appState.scores[km.id];
+        if (kmHasIssue || s === 0 || s === 1) {
+          kmTips.push({
+            kmCode: km.code,
+            cue: km.cues[appState.ageCategory],
+            advice: km.drillAdvice
+          });
+        }
+      }
+
+      const errContainer = document.getElementById(`summary-errors-container`);
+      if (errContainer) {
+        if (detected.length === 0) {
+          errContainer.innerHTML = `<p class="empty-note">Geen specifieke techniekfouten aangevinkt.</p>`;
+        } else {
+          errContainer.innerHTML = `<ul class="detected-list">${detected.map(function (d) {
+            return `<li><strong>${d.kmCode}:</strong> ${escapeHtml(d.text)}</li>`;
+          }).join(``)}</ul>`;
+        }
+      }
+
+      const tipsContainer = document.getElementById(`summary-tips-container`);
+      if (tipsContainer) {
+        const cat = AGE_CATEGORIES[appState.ageCategory];
+        let tipsHtml = `<ul class="tips-list">`;
+        tipsHtml += `<li><strong>Focus ${cat.label} (${escapeHtml(cat.focusTitle)}):</strong> ${escapeHtml(cat.baseTip)}</li>`;
+        for (let t = 0; t < kmTips.length; t++) {
+          tipsHtml += `<li><strong>${kmTips[t].kmCode} Oefenvorm:</strong> ${escapeHtml(kmTips[t].advice)} <em>Cue: ${escapeHtml(kmTips[t].cue)}</em></li>`;
+        }
+        if (kmTips.length === 0) {
+          tipsHtml += `<li><strong>Onderhoud:</strong> Blijf 2× per week korte 180°-wendingsprikkels met externe cues inbouwen in de warming-up.</li>`;
+        }
+        tipsHtml += `</ul>`;
+        tipsContainer.innerHTML = tipsHtml;
+      }
+    }
+
+    function renderPrintReport() {
+      const container = document.getElementById(`print-report-container`);
+      if (!container) return;
+      const { total, scoredCount, profile } = getScoreSummary();
+      const cat = AGE_CATEGORIES[appState.ageCategory];
+      const playerName = appState.playerName.trim() || `Niet ingevuld`;
+      const teamName = appState.team.trim() || `Niet ingevuld`;
+
+      const kmCardsHtml = KEY_MOMENTS.map(function (km) {
+        const s = appState.scores[km.id];
+        const scoreAttr = (s === 0 || s === 1 || s === 2) ? `data-score="${s}"` : ``;
+        const scoreText = s === 2 ? `2/2 pt (Goed)` : s === 1 ? `1/2 pt (Kan beter)` : s === 0 ? `0/2 pt (Aandachtspunt)` : `Niet gescoord`;
+        const checkedErrs = km.errors.filter(function (e) { return Boolean(appState.checkedErrors[e.id]); });
+        const errsHtml = checkedErrs.length > 0
+          ? `<ul class="print-km-errors">${checkedErrs.map(function (e) { return `<li>${escapeHtml(e.label)}</li>`; }).join(``)}</ul>`
+          : `<p style="font-size: 8pt; color: var(--secondary); margin: 0;">✓ Geen aangevinkte fouten</p>`;
+
+        return `<div class="print-km-card" ${scoreAttr}>
+          <div class="print-km-top">
+            <h3 class="print-km-title">${km.code}: ${escapeHtml(km.shortLabel)}</h3>
+            <span style="font-family: var(--font-mono); font-weight: 700; font-size: 8pt;">${scoreText}</span>
+          </div>
+          <div class="print-km-svg">${getKeyMomentSvg(km.id)}</div>
+          <div class="print-km-cue">${cat.label} Cue: ${escapeHtml(km.cues[appState.ageCategory])}</div>
+          ${errsHtml}
+        </div>`;
+      }).join(``);
+
+      const detected = [];
+      const kmTips = [];
+      for (let i = 0; i < KEY_MOMENTS.length; i++) {
+        const km = KEY_MOMENTS[i];
+        let flagged = false;
+        for (let e = 0; e < km.errors.length; e++) {
+          if (appState.checkedErrors[km.errors[e].id]) {
+            detected.push(`<li><strong>${km.code}:</strong> ${escapeHtml(km.errors[e].label)}</li>`);
+            flagged = true;
+          }
+        }
+        if (flagged || appState.scores[km.id] === 0 || appState.scores[km.id] === 1) {
+          kmTips.push(`<li><strong>${km.code}:</strong> ${escapeHtml(km.drillAdvice)}</li>`);
+        }
+      }
+
+      container.innerHTML = `
+        <div class="print-header">
+          <div>
+            <h1 class="print-title">180° Change of Direction — Spelersrapport</h1>
+            <p class="print-sub">Jeugdvoetbal Video- &amp; Bewegingsanalyse · Leeftijdsgericht Kwaliteitsprofiel</p>
+          </div>
+          <div class="print-score-box">
+            <div class="print-score-num">${total} / 8 pt</div>
+            <div style="font-size: 8.5pt; font-weight: 700; color: var(--primary);">${escapeHtml(profile.badgeText)}</div>
+          </div>
+        </div>
+
+        <div class="print-meta-grid">
+          <div><span class="print-meta-label">Speler</span><strong>${escapeHtml(playerName)}</strong></div>
+          <div><span class="print-meta-label">Team</span><strong>${escapeHtml(teamName)}</strong></div>
+          <div><span class="print-meta-label">Datum</span><strong>${escapeHtml(appState.date || `-`)}</strong></div>
+          <div><span class="print-meta-label">Plantbeen</span><strong>${escapeHtml(appState.testedLeg)}</strong></div>
+          <div><span class="print-meta-label">Categorie</span><strong>${cat.label} · ${escapeHtml(cat.focusTitle)}</strong></div>
+        </div>
+
+        <div class="print-km-grid">${kmCardsHtml}</div>
+
+        <div class="print-summary-grid">
+          <div class="print-box">
+            <h4>Geconstateerde aandachtspunten (${scoredCount}/4 beoordeeld)</h4>
+            ${detected.length > 0 ? `<ul>${detected.join(``)}</ul>` : `<p style="margin:0;font-size:8pt;">Geen specifieke fouten geregistreerd.</p>`}
+          </div>
+          <div class="print-box">
+            <h4>Praktisch trainingsadvies (${cat.label})</h4>
+            <ul>
+              <li><strong>Richtlijn ${cat.label}:</strong> ${escapeHtml(cat.baseTip)}</li>
+              ${kmTips.join(``)}
+            </ul>
+          </div>
+        </div>
+
+        <div class="print-notes">
+          <strong>Notities trainer:</strong> ${escapeHtml(appState.notes.trim() || `Geen aanvullende notities.`)}
+        </div>
+        <div class="print-footer">
+          Gebaseerd op biomechanische richtlijnen voor 180° COD (Dos’Santos et al., Hewit et al., Santoro et al., Sasaki et al.).
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // INTERACTION HANDLERS (Hoisted function declarations)
+    // =========================================================================
+    function toggleIntro() {
+      appState.introExpanded = !appState.introExpanded;
+      syncAllUI();
+      persistState();
+    }
+
+    function handlePlayerFieldChange() {
+      const nameEl = document.getElementById(`input-player-name`);
+      const teamEl = document.getElementById(`input-team`);
+      const dateEl = document.getElementById(`input-date`);
+      const notesEl = document.getElementById(`coach-notes`);
+      if (nameEl) appState.playerName = nameEl.value;
+      if (teamEl) appState.team = teamEl.value;
+      if (dateEl) appState.date = dateEl.value;
+      if (notesEl) appState.notes = notesEl.value;
+      renderPrintReport();
+      persistState();
+    }
+
+    function setTestedLeg(leg) {
+      appState.testedLeg = leg;
+      syncAllUI();
+      persistState();
+    }
+
+    function setAgeCategory(cat) {
+      if (!AGE_CATEGORIES[cat]) return;
+      appState.ageCategory = cat;
+      syncAllUI();
+      persistState();
+    }
+
+    function setKmScore(kmId, val) {
+      if (appState.scores[kmId] === val) {
+        appState.scores[kmId] = null;
+      } else {
+        appState.scores[kmId] = val;
+      }
+      syncAllUI();
+      persistState();
+    }
+
+    function toggleError(errId) {
+      const chk = document.getElementById(`err-chk-${errId}`);
+      appState.checkedErrors[errId] = chk ? chk.checked : !appState.checkedErrors[errId];
+      syncAllUI();
+      persistState();
+    }
+
+    function loadDemoScenario() {
+      appState.playerName = `Lucas Vermeer`;
+      appState.team = `JO15-1`;
+      appState.date = new Date().toISOString().slice(0, 10);
+      appState.testedLeg = `Rechts`;
+      appState.ageCategory = `U15`;
+      appState.scores = { 1: 1, 2: 2, 3: 1, 4: 2 };
+      appState.checkedErrors = {
+        km1_e1: true,
+        km3_e1: true
+      };
+      appState.notes = `Goede inzet op hoge snelheid. Let tijdens de groeispurt extra op dieper zakken in de voorlaatste remstap (KM1) en het recht houden van de rechterknie op het diepste punt (KM3).`;
+      syncAllUI();
+      persistState();
+      showActionFeedback(`Voorbeeldanalyse (U15 · 6/8 pt) geladen.`);
+    }
+
+    function handleResetAll(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Klik nogmaals om te wissen`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Wis beoordeling`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Wis beoordeling`;
+      appState.scores = { 1: null, 2: null, 3: null, 4: null };
+      appState.checkedErrors = {};
+      appState.notes = ``;
+      appState.bookmarks = { 1: null, 2: null, 3: null, 4: null };
+      syncAllUI();
+      persistState();
+      showActionFeedback(`Beoordeling en vinkjes gewist.`);
+    }
+
+    function exportPdfReport() {
+      renderPrintReport();
+      window.print();
+    }
+
+    function copyTextSummary() {
+      const { total, scoredCount, profile } = getScoreSummary();
+      const cat = AGE_CATEGORIES[appState.ageCategory];
+      const errors = [];
+      for (let i = 0; i < KEY_MOMENTS.length; i++) {
+        const km = KEY_MOMENTS[i];
+        for (let e = 0; e < km.errors.length; e++) {
+          if (appState.checkedErrors[km.errors[e].id]) {
+            errors.push(`- ${km.code}: ${km.errors[e].label}`);
+          }
+        }
+      }
+      const txt = [
+        `180° COD Video-Analyse — ${appState.playerName || `Speler`} (${appState.team || `Team`})`,
+        `Datum: ${appState.date} | Plantbeen: ${appState.testedLeg} | Categorie: ${cat.label} (${cat.focusTitle})`,
+        `Score: ${total}/8 pt (${scoredCount}/4 momenten) — ${profile.badgeText}`,
+        `Deelscores: KM1=${appState.scores[1] ?? `-`} | KM2=${appState.scores[2] ?? `-`} | KM3=${appState.scores[3] ?? `-`} | KM4=${appState.scores[4] ?? `-`}`,
+        errors.length > 0 ? `Aandachtspunten:\n${errors.join(`\n`)}` : `Aandachtspunten: geen fouten aangevinkt.`,
+        appState.notes ? `Notities: ${appState.notes}` : ``
+      ].filter(Boolean).join(`\n`);
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () {
+          showActionFeedback(`Samenvatting gekopieerd naar klembord.`);
+        }).catch(function () {
+          showActionFeedback(`Kopiëren niet toegestaan in deze browser; gebruik PDF-export.`);
+        });
+      } else {
+        showActionFeedback(`Klembord niet beschikbaar; gebruik PDF Exporteer Rapport.`);
+      }
+    }
+
+    function showActionFeedback(msg) {
+      const el = document.getElementById(`action-feedback`);
+      if (!el) return;
+      el.textContent = msg;
+      setTimeout(function () {
+        if (el.textContent === msg) el.textContent = ``;
+      }, 4000);
+    }
+
+    // =========================================================================
+    // VIDEO PLAYER & PRECISION FRAME CONTROLS
+    // =========================================================================
+    function triggerVideoInput() {
+      const inp = document.getElementById(`video-file-input`);
+      if (inp) inp.click();
+    }
+
+    function handleDropzoneKey(e) {
+      if (e.key === `Enter` || e.key === ` `) {
+        e.preventDefault();
+        triggerVideoInput();
+      }
+    }
+
+    function setupDropzone() {
+      const dz = document.getElementById(`video-dropzone`);
+      if (!dz) return;
+      dz.addEventListener(`dragover`, function (e) {
+        e.preventDefault();
+        dz.classList.add(`is-dragover`);
+      });
+      dz.addEventListener(`dragleave`, function () {
+        dz.classList.remove(`is-dragover`);
+      });
+      dz.addEventListener(`drop`, function (e) {
+        e.preventDefault();
+        dz.classList.remove(`is-dragover`);
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          loadVideoFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      // Keyboard frame stepping when video loaded and focus not inside text inputs
+      document.addEventListener(`keydown`, function (e) {
+        const tag = document.activeElement ? document.activeElement.tagName : ``;
+        if (tag === `INPUT` || tag === `TEXTAREA` || tag === `SELECT`) return;
+        const vid = document.getElementById(`cod-video`);
+        if (!vid || !vid.src) return;
+        if (e.key === `ArrowLeft`) {
+          e.preventDefault();
+          stepFrame(-1);
+        } else if (e.key === `ArrowRight`) {
+          e.preventDefault();
+          stepFrame(1);
+        } else if (e.key === ` `) {
+          e.preventDefault();
+          togglePlayPause();
+        }
+      });
+    }
+
+    function handleVideoFileSelect(inputEl) {
+      if (inputEl && inputEl.files && inputEl.files.length > 0) {
+        loadVideoFile(inputEl.files[0]);
+      }
+    }
+
+    function loadVideoFile(file) {
+      const vid = document.getElementById(`cod-video`);
+      const overlay = document.getElementById(`video-empty-overlay`);
+      const label = document.getElementById(`video-file-label`);
+      if (!vid) return;
+
+      if (currentVideoObjectUrl) {
+        URL.revokeObjectURL(currentVideoObjectUrl);
+      }
+      currentVideoObjectUrl = URL.createObjectURL(file);
+      vid.src = currentVideoObjectUrl;
+      vid.style.display = `block`;
+      vid.playbackRate = currentPlaybackSpeed;
+      if (overlay) overlay.style.display = `none`;
+      if (label) label.textContent = `Geladen: ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB) — gebruik 0.25×/0.5× of pijltjestoetsen ←/→ voor beeld-voor-beeld.`;
+    }
+
+    function handleVideoLoaded() {
+      const vid = document.getElementById(`cod-video`);
+      const scrubber = document.getElementById(`video-scrubber`);
+      if (!vid) return;
+
+      vid.playbackRate = currentPlaybackSpeed;
+      if (scrubber) {
+        scrubber.disabled = false;
+        scrubber.max = String(vid.duration || 10);
+        scrubber.value = `0`;
+      }
+
+      const ids = [`btn-frame-back`, `btn-play-pause`, `btn-frame-fwd`, `bm-btn-1`, `bm-btn-2`, `bm-btn-3`, `bm-btn-4`];
+      for (let i = 0; i < ids.length; i++) {
+        const el = document.getElementById(ids[i]);
+        if (el) el.disabled = false;
+      }
+      updateVideoTimeReadout();
+      updatePlayButtonState();
+    }
+
+    function togglePlayPause() {
+      const vid = document.getElementById(`cod-video`);
+      if (!vid || !vid.src) return;
+      if (vid.paused) {
+        vid.playbackRate = currentPlaybackSpeed;
+        vid.play().catch(function () {});
+      } else {
+        vid.pause();
+      }
+      updatePlayButtonState();
+    }
+
+    function updatePlayButtonState() {
+      const vid = document.getElementById(`cod-video`);
+      const btn = document.getElementById(`btn-play-pause`);
+      if (!vid || !btn) return;
+      btn.textContent = vid.paused ? `▶ Afspelen` : `⏸ Pauzeren`;
+    }
+
+    function stepFrame(direction) {
+      const vid = document.getElementById(`cod-video`);
+      if (!vid || !vid.src) return;
+      if (!vid.paused) vid.pause();
+      const frameDuration = 1 / currentFps;
+      const nextTime = Math.max(0, Math.min(vid.duration || 0, vid.currentTime + direction * frameDuration));
+      vid.currentTime = nextTime;
+      updateVideoTimeReadout();
+      updatePlayButtonState();
+    }
+
+    function setPlaybackSpeed(speed) {
+      currentPlaybackSpeed = speed;
+      const vid = document.getElementById(`cod-video`);
+      if (vid) vid.playbackRate = speed;
+
+      const map = { 0.25: `speed-025`, 0.5: `speed-050`, 1.0: `speed-100` };
+      const keys = [0.25, 0.5, 1.0];
+      for (let i = 0; i < keys.length; i++) {
+        const btn = document.getElementById(map[keys[i]]);
+        if (btn) btn.setAttribute(`aria-pressed`, keys[i] === speed ? `true` : `false`);
+      }
+    }
+
+    function setVideoFps(fpsVal) {
+      const parsed = Number(fpsVal);
+      if (parsed > 0) currentFps = parsed;
+      updateVideoTimeReadout();
+    }
+
+    function scrubVideo(val) {
+      const vid = document.getElementById(`cod-video`);
+      if (!vid || !vid.src) return;
+      vid.currentTime = Number(val);
+      updateVideoTimeReadout();
+    }
+
+    function updateVideoTimeReadout() {
+      const vid = document.getElementById(`cod-video`);
+      const readout = document.getElementById(`video-time-readout`);
+      const scrubber = document.getElementById(`video-scrubber`);
+      if (!vid) return;
+      const t = vid.currentTime || 0;
+      const frame = Math.round(t * currentFps);
+      if (readout) readout.textContent = `${formatTime(t)} · F${frame}`;
+      if (scrubber && !scrubber.matches(`:active`)) {
+        scrubber.value = String(t);
+      }
+    }
+
+    function bookmarkOrJumpKM(kmId) {
+      const vid = document.getElementById(`cod-video`);
+      if (!vid || !vid.src) return;
+      const current = vid.currentTime || 0;
+      const existing = appState.bookmarks[kmId];
+
+      // If not marked yet, or user is at a different spot, save current time; if already at that spot, allow re-marking on shift or jump
+      if (existing === null || existing === undefined || Math.abs(existing - current) > 0.08) {
+        appState.bookmarks[kmId] = Number(current.toFixed(3));
+        syncBookmarkButtonsForKm(kmId);
+        persistState();
+        showActionFeedback(`Tijdstip ${formatTime(current)} vastgelegd voor KM ${kmId}.`);
+      } else {
+        appState.bookmarks[kmId] = null;
+        syncBookmarkButtonsForKm(kmId);
+        persistState();
+        showActionFeedback(`Markering voor KM ${kmId} verwijderd.`);
+      }
+    }
+
+    function jumpToBookmark(kmId) {
+      const vid = document.getElementById(`cod-video`);
+      const t = appState.bookmarks[kmId];
+      if (!vid || !vid.src || typeof t !== `number`) return;
+      if (!vid.paused) vid.pause();
+      vid.currentTime = t;
+      updateVideoTimeReadout();
+      updatePlayButtonState();
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const mins = Math.floor(s / 60);
+      const rem = (s % 60).toFixed(2).padStart(5, `0`);
+      return `${String(mins).padStart(2, `0`)}:${rem}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    // Boot application
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
