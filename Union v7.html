@@ -1,0 +1,3823 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="vitals">
+  <title>180° COD Video-Observatietool &amp; Dashboard — Jeugdvoetbal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Vitals) */
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+
+      /* Text */
+      --on-surface: #1b2b33;
+      --on-surface-variant: #46585f;
+
+      /* Rules */
+      --outline: #7b9198;
+      --outline-variant: #d5e3e5;
+
+      /* Accents */
+      --primary: #0f7c8a;
+      --on-primary: #ffffff;
+      --primary-hover: #0a5f6a;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      /* Data & semantic */
+      --data-1: #0f7c8a;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+      --positive: #2e7d4f;
+      --positive-bg: #e7f3ec;
+      --warning: #b86e00;
+      --warning-text: #7a4900;
+      --warning-bg: #fbf2e1;
+      --error-bg: #f9e9e8;
+      --focus: #0f7c8a;
+
+      /* Video & Drawing stage tokens */
+      --video-stage: #111c21;
+      --video-stage-low: #18272e;
+      --video-stage-border: #2a404a;
+      --on-video: #f1f7f8;
+      --on-video-muted: #9eb3ba;
+      --modal-backdrop: rgba(17, 28, 33, 0.72);
+      --draw-red: #da1e28;
+      --draw-teal: #0f7c8a;
+      --draw-amber: #d98200;
+      --draw-white: #ffffff;
+
+      /* Fonts */
+      --font-headline: 'Figtree', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Figtree', sans-serif;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 2px rgba(27, 43, 51, 0.05), 0 6px 16px rgba(27, 43, 51, 0.06);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .page-shell {
+      border-top: var(--top-bar);
+      min-height: 100vh;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    .page-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      letter-spacing: -0.015em;
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .lede {
+      font-size: var(--subhead-size);
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: var(--space-sm) 0 0 0;
+    }
+    .section-heading {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-sub {
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 72ch;
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Cards & Status Accent Bars */
+    .card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .status-card[data-status="ok"] { border-left-color: var(--positive); }
+    .status-card[data-status="warn"] { border-left-color: var(--warning); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+
+    /* Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .chip[data-status="ok"] { background: var(--positive-bg); color: var(--secondary); }
+    .chip[data-status="warn"] { background: var(--warning-bg); color: var(--warning-text); }
+    .chip[data-status="alert"] { background: var(--error-bg); color: var(--error); }
+    .chip[data-status="neutral"] { background: var(--surface-container-low); color: var(--on-surface-variant); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--body-size);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+      line-height: 1.2;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-low);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container-low);
+    }
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--error);
+      border-color: var(--outline-variant);
+    }
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--error-bg);
+      border-color: var(--error);
+    }
+    .btn-sm {
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.875rem;
+    }
+
+    /* Header & 4-Step Plan */
+    .intro-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .step-item {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-primary-container);
+      background: var(--primary-container);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+      width: fit-content;
+    }
+    .step-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0 0 0;
+    }
+    .step-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Section 2: Player Profile & Live Summary */
+    .profile-overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+    .field-input, .field-select {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .field-select { padding-right: var(--space-xl); }
+    .field-input:focus, .field-select:focus { border-color: var(--primary); }
+
+    .segmented-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .segmented-group.two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .seg-btn {
+      min-height: 44px;
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover { background: var(--surface-container-low); }
+    .seg-btn.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .live-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .metric-val {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.625rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+    .metric-note {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Section 3: Synchronized Dual Video Player */
+    .video-workspace {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .dual-video-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .video-pane {
+      background: var(--video-stage);
+      border: 1px solid var(--video-stage-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      color: var(--on-video);
+    }
+    .video-pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .video-pane-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--on-video);
+    }
+    .video-time-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-video);
+      background: var(--video-stage-low);
+      border: 1px solid var(--video-stage-border);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+    }
+    .video-stage-box {
+      position: relative;
+      width: 100%;
+      min-height: 260px;
+      max-height: 440px;
+      background: var(--video-stage-low);
+      border: 1px dashed var(--video-stage-border);
+      border-radius: var(--rounded);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .video-stage-box.has-video {
+      border-style: solid;
+      min-height: 200px;
+    }
+    .video-stage-box video {
+      display: none;
+      max-width: 100%;
+      max-height: 436px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    .video-stage-box.has-video video {
+      display: block;
+    }
+    .video-stage-box.is-landscape video {
+      width: 100%;
+      height: auto;
+    }
+    .video-stage-box.is-portrait video {
+      height: 420px;
+      width: auto;
+      max-width: 100%;
+    }
+    .video-drop-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-sm);
+      padding: var(--space-lg);
+      color: var(--on-video-muted);
+    }
+    .video-stage-box.has-video .video-drop-empty { display: none; }
+    .video-out-of-range {
+      position: absolute;
+      bottom: var(--space-sm);
+      left: var(--space-sm);
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+      display: none;
+    }
+    .video-out-of-range.is-visible { display: inline-flex; }
+
+    /* Anchored Video Control Dock directly under frames */
+    .video-dock {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .dock-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .timeline-wrap {
+      flex: 1 1 260px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .range-slider {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 24px;
+    }
+    .sync-panel {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .sync-slider-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sync-scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+    }
+    .sync-frame-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .capture-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .capture-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 54px;
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .capture-btn:hover { background: var(--primary-container); }
+    .capture-btn.is-captured {
+      border-color: var(--tertiary);
+      background: var(--positive-bg);
+    }
+    .capture-btn-title {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .capture-btn.is-captured .capture-btn-title { color: var(--secondary); }
+    .capture-btn-sub {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .dock-feedback {
+      font-size: 0.875rem;
+      color: var(--on-primary-container);
+      min-height: 1.25rem;
+    }
+
+    /* Section 4: Key Moments (KM1 - KM4) */
+    .km-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .km-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .km-card[data-score="2"] { border-left-color: var(--positive); }
+    .km-card[data-score="1"] { border-left-color: var(--warning); }
+    .km-card[data-score="0"] { border-left-color: var(--error); }
+
+    .km-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .km-freeze-note {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.9375rem;
+      margin-top: var(--space-xs);
+    }
+
+    /* 4 Images side by side */
+    .km-images-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .img-slot {
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .img-slot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .img-slot-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+    .img-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--background);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .img-frame.has-img {
+      border-style: solid;
+      background: var(--video-stage);
+    }
+    .img-frame canvas.thumb-canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .img-frame img.ref-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .img-empty-txt {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      text-align: center;
+      padding: var(--space-sm);
+    }
+    .img-slot-actions {
+      display: flex;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    /* Two-column observation: Kijkpunten (left) & Errors (right) */
+    .km-analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .obs-box {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .kp-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .kp-item {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+    .kp-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded);
+      padding: 2px 7px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .kp-badge.is-linked {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--primary);
+    }
+    .err-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .err-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .err-check-row:hover { background: var(--surface-container); }
+    .err-check-row.is-checked {
+      background: var(--error-bg);
+      border-color: var(--error);
+    }
+    .err-check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--error);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .err-text-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .err-custom-row {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: flex-end;
+      margin-top: var(--space-xs);
+    }
+    .err-remove-btn {
+      background: transparent;
+      border: none;
+      color: var(--error);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: var(--rounded);
+      min-width: 32px;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .err-remove-btn:hover { background: var(--error-bg); }
+
+    /* Score selector bar */
+    .score-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .score-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      flex: 1 1 420px;
+      max-width: 640px;
+    }
+    .score-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .score-btn:hover { background: var(--surface-container-low); }
+    .score-btn[data-val="0"].is-selected {
+      background: var(--error);
+      border-color: var(--error);
+      color: var(--on-error);
+    }
+    .score-btn[data-val="1"].is-selected {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--warning-text);
+    }
+    .score-btn[data-val="2"].is-selected {
+      background: var(--tertiary);
+      border-color: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    /* Section 5: 1-Page Report */
+    .report-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .report-sheet {
+      background: var(--background);
+      border: var(--card-border);
+      border-top: var(--top-bar);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .report-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: 2px solid var(--outline-variant);
+    }
+    .report-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .report-meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .report-summary-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .report-km-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .report-km-cell {
+      border: 1px solid var(--outline-variant);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      background: var(--background);
+    }
+    .report-km-cell[data-score="2"] { border-left-color: var(--positive); }
+    .report-km-cell[data-score="1"] { border-left-color: var(--warning); }
+    .report-km-cell[data-score="0"] { border-left-color: var(--error); }
+
+    .report-km-thumbs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .report-thumb-box {
+      aspect-ratio: 4 / 3;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .report-thumb-box.has-img { background: var(--video-stage); }
+    .report-thumb-box canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .report-thumb-tag {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--rounded-full);
+    }
+    .report-detail-block {
+      font-size: 0.875rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .report-err-ul {
+      margin: 0;
+      padding-left: 1.1rem;
+      color: var(--on-surface);
+    }
+    .report-cue-box {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .report-drill-box {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+    }
+
+    /* Split Zoom & Drawing Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+    }
+    .modal-overlay.is-open { display: flex; }
+    .modal-dialog {
+      background: var(--background);
+      border-radius: var(--rounded-lg);
+      width: 100%;
+      max-width: 1200px;
+      max-height: 94vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--card-lift);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      border-bottom: 1px solid var(--outline-variant);
+      background: var(--background);
+    }
+    .modal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-lg);
+      background: var(--surface-container-low);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 4px 12px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .tool-btn:hover { background: var(--surface-container); }
+    .tool-btn.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline-variant);
+      cursor: pointer;
+    }
+    .color-swatch.is-active {
+      border-color: var(--on-surface);
+      transform: scale(1.12);
+    }
+    .color-swatch[data-color="red"] { background: var(--draw-red); }
+    .color-swatch[data-color="teal"] { background: var(--draw-teal); }
+    .color-swatch[data-color="amber"] { background: var(--draw-amber); }
+    .color-swatch[data-color="white"] { background: var(--draw-white); }
+
+    .modal-split-body {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      overflow-y: auto;
+      background: var(--surface-container-low);
+    }
+    .modal-pane {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .modal-canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--video-stage);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+    .modal-ref-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--surface-container-low);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-ref-wrap.has-img {
+      border-style: solid;
+      background: var(--video-stage);
+    }
+    .modal-ref-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Visually hidden file inputs & accessible labels */
+    .sr-file-input, .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Footer sources */
+    .sources-footer {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 1024px) {
+      .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .profile-overview-grid { grid-template-columns: 1fr; }
+      .km-images-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .km-analysis-grid { grid-template-columns: 1fr; }
+      .capture-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sync-panel { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-md); }
+      .steps-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .live-metrics-grid { grid-template-columns: 1fr; }
+      .dual-video-grid { grid-template-columns: 1fr; }
+      .km-images-row { grid-template-columns: 1fr; }
+      .capture-bar { grid-template-columns: 1fr; }
+      .score-options { grid-template-columns: 1fr; }
+      .report-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .report-summary-row { grid-template-columns: 1fr; }
+      .report-km-grid { grid-template-columns: 1fr; }
+      .modal-split-body { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Strict 1-page Print layout for PDF export */
+    @media print {
+      @page { size: A4 portrait; margin: 8mm; }
+      body { background: var(--background); }
+      .no-print { display: none !important; }
+      .page-shell { border-top: none; }
+      .page-grid { padding: 0; max-width: 100%; gap: 0; }
+      .report-sheet {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        gap: 8px;
+        break-inside: avoid;
+      }
+      .report-km-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      .report-km-cell { padding: 8px !important; gap: 4px !important; }
+      .report-thumb-box { max-height: 92px; }
+      .report-detail-block { font-size: 11px !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <main class="page-grid">
+
+      <!-- 1. INLEIDING & 4-STAPPENPLAN -->
+      <section class="card no-print" aria-labelledby="app-title">
+        <div class="intro-header">
+          <div>
+            <span class="kicker">Biomechanische Video-Observatie · Jeugdvoetbal</span>
+            <h1 id="app-title" class="page-title">180° COD Video-Observatietool &amp; Dashboard</h1>
+            <p class="lede">
+              Analyseer 180°-richtingsveranderingen (Change of Direction) vanuit voor- en zijaanzicht over de vier beslissende grondcontacten (APFC, PFC, FFC en AFC). Ontwikkeld op basis van wetenschappelijke determinanten voor prestatie en VKB-blessurepreventie bij jeugdvoetballers.
+            </p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-reset-all" onclick="handleResetAll(this)">
+              <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+              <span>Sessie wissen</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="steps-grid" aria-label="4-stappenplan voor video-observatie">
+          <div class="step-item">
+            <span class="step-num">Stap 1</span>
+            <h2 class="step-title">Profiel &amp; Video’s</h2>
+            <p class="step-desc">Vul spelersgegevens in (U10, U15 of U18 en afzetvoet) en upload voor- en zijaanzicht video’s.</p>
+          </div>
+          <div class="step-item">
+            <span class="step-num">Stap 2</span>
+            <h2 class="step-title">Synchroniseren</h2>
+            <p class="step-desc">Lijn beide camerahoeken op het frame nauwkeurig uit met de ±10 s schuifbalk en frameknoppen.</p>
+          </div>
+          <div class="step-item">
+            <span class="step-num">Stap 3</span>
+            <h2 class="step-title">4 Key Moments</h2>
+            <p class="step-desc">Leg KM 1–4 vast, vergelijk met referentiebeelden, annoteer in de zoom-modal, vink fouten af en scoor.</p>
+          </div>
+          <div class="step-item">
+            <span class="step-num">Stap 4</span>
+            <h2 class="step-title">1-Pagina Rapport</h2>
+            <p class="step-desc">Bekijk direct het risico- en prestatieprofiel met leeftijdsspecifieke cues en exporteer als PNG of PDF.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SPELERSPROFIEL & LIVE OVERZICHT -->
+      <section class="profile-overview-grid no-print" aria-label="Spelersprofiel en live overzicht">
+        <div class="card">
+          <span class="kicker">Stap 1 · Spelersprofiel</span>
+          <h2 class="section-heading">Spelersgegevens &amp; Categorie</h2>
+          <div class="form-grid">
+            <div class="field-group">
+              <label class="field-label" for="player-name">Naam speler</label>
+              <input type="text" id="player-name" class="field-input" placeholder="Bijv. Daan Vermeer" oninput="updateProfileField('name', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="obs-date">Datum observatie</label>
+              <input type="date" id="obs-date" class="field-input" value="2026-12-15" oninput="updateProfileField('date', this.value)">
+            </div>
+            <div class="field-group">
+              <span class="field-label" id="cat-label">Leeftijdscategorie (filtert fouten &amp; cues)</span>
+              <div class="segmented-group" role="group" aria-labelledby="cat-label">
+                <button type="button" class="seg-btn" data-cat="U10" onclick="setCategory('U10')">U10</button>
+                <button type="button" class="seg-btn is-active" data-cat="U15" onclick="setCategory('U15')">U15</button>
+                <button type="button" class="seg-btn" data-cat="U18" onclick="setCategory('U18')">U18</button>
+              </div>
+            </div>
+            <div class="field-group">
+              <span class="field-label" id="foot-label">Afzetvoet (plantvoet bij 180° draai)</span>
+              <div class="segmented-group two-col" role="group" aria-labelledby="foot-label">
+                <button type="button" class="seg-btn is-active" data-foot="Rechts" onclick="setPlantFoot('Rechts')">Rechts</button>
+                <button type="button" class="seg-btn" data-foot="Links" onclick="setPlantFoot('Links')">Links</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="live-metrics-grid" aria-label="Live evaluatie-overzicht">
+          <div class="status-card" id="live-score-card" data-status="info">
+            <span class="kicker">Totaalscore (KM 1–4)</span>
+            <div class="metric-val tabular" id="live-score-val">— / 8</div>
+            <p class="metric-note" id="live-score-note">0 van 4 Key Moments gescoord</p>
+          </div>
+          <div class="status-card" id="live-risk-card" data-status="info">
+            <span class="kicker">Blessurerisicoprofiel</span>
+            <div class="metric-val" id="live-risk-val">Nog onbepaald</div>
+            <p class="metric-note" id="live-risk-note">Gekalibreerd voor U15</p>
+          </div>
+          <div class="status-card" id="live-perf-card" data-status="info">
+            <span class="kicker">Prestatiekwaliteit</span>
+            <div class="metric-val" id="live-perf-val">Nog onbepaald</div>
+            <p class="metric-note" id="live-perf-note">Scoor de 4 Key Moments voor inzicht</p>
+          </div>
+          <div class="status-card" id="live-capture-card" data-status="info">
+            <span class="kicker">Vastgelegde Beelden</span>
+            <div class="metric-val tabular" id="live-capture-val">0 / 4 KM</div>
+            <p class="metric-note" id="live-capture-note">Gebruik de knoppen onder de video’s</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. GESYNCHRONISEERDE DUBBELE VIDEOSPELER -->
+      <section class="card video-workspace no-print" aria-labelledby="video-section-title">
+        <div>
+          <span class="kicker">Stap 2 · Dual-Camera Analyse</span>
+          <h2 id="video-section-title" class="section-heading">Gesynchroniseerde Dubbele Videospeler (Voor- en Zijaanzicht)</h2>
+          <p class="section-sub">Upload beide videobestanden (horizontaal of verticaal). De besturingsbalk blijft direct onder de videokaders verankerd zodat beide beelden tijdens het synchroniseren live in beeld blijven.</p>
+        </div>
+
+        <div class="dual-video-grid">
+          <!-- Vooraanzicht -->
+          <div class="video-pane">
+            <div class="video-pane-head">
+              <span class="video-pane-title">Vooraanzicht (Frontaal)</span>
+              <div style="display:flex; gap: var(--space-xs); align-items:center;">
+                <span class="video-time-badge tabular" id="front-time-badge">00.00 s</span>
+                <label class="btn btn-secondary btn-sm" for="upload-video-front" style="min-height:32px; cursor:pointer;">
+                  <i data-lucide="upload" aria-hidden="true"></i>
+                  <span>Video kiezen</span>
+                </label>
+                <input type="file" id="upload-video-front" class="sr-file-input" accept="video/*" onchange="handleVideoUpload('front', this)">
+              </div>
+            </div>
+            <div class="video-stage-box" id="front-stage-box" ondragover="handleVideoDragOver(event)" ondrop="handleVideoDrop(event, 'front')">
+              <video id="video-front" playsinline muted preload="auto"></video>
+              <div class="video-drop-empty">
+                <i data-lucide="video" aria-hidden="true"></i>
+                <strong>Geen vooraanzicht-video geladen</strong>
+                <span>Sleep een videobestand hierheen of klik op “Video kiezen” (ondersteunt liggend &amp; staand beeld).</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Zijaanzicht -->
+          <div class="video-pane">
+            <div class="video-pane-head">
+              <span class="video-pane-title">Zijaanzicht (Sagittaal)</span>
+              <div style="display:flex; gap: var(--space-xs); align-items:center;">
+                <span class="video-time-badge tabular" id="side-time-badge">00.00 s</span>
+                <label class="btn btn-secondary btn-sm" for="upload-video-side" style="min-height:32px; cursor:pointer;">
+                  <i data-lucide="upload" aria-hidden="true"></i>
+                  <span>Video kiezen</span>
+                </label>
+                <input type="file" id="upload-video-side" class="sr-file-input" accept="video/*" onchange="handleVideoUpload('side', this)">
+              </div>
+            </div>
+            <div class="video-stage-box" id="side-stage-box" ondragover="handleVideoDragOver(event)" ondrop="handleVideoDrop(event, 'side')">
+              <video id="video-side" playsinline muted preload="auto"></video>
+              <div class="video-drop-empty">
+                <i data-lucide="video" aria-hidden="true"></i>
+                <strong>Geen zijaanzicht-video geladen</strong>
+                <span>Sleep een videobestand hierheen of klik op “Video kiezen” (ondersteunt liggend &amp; staand beeld).</span>
+              </div>
+              <span class="video-out-of-range" id="side-range-badge">Zijaanzicht buiten tijdsbereik</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Verankerde besturing direct onder beide videokaders -->
+        <div class="video-dock" aria-label="Videobesturing en synchronisatie">
+          <!-- Transport & Master Scrubbing -->
+          <div class="dock-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-play-pause" onclick="togglePlayPause()" disabled>
+              <i data-lucide="play" aria-hidden="true"></i>
+              <span id="play-pause-label">Afspelen</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-master-prev-frame" onclick="stepMasterFrame(-1)" disabled title="Hoofdtijdlijn 1 frame terug">
+              <i data-lucide="chevron-left" aria-hidden="true"></i>
+              <span>-1 frame</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-master-next-frame" onclick="stepMasterFrame(1)" disabled title="Hoofdtijdlijn 1 frame vooruit">
+              <span>+1 frame</span>
+              <i data-lucide="chevron-right" aria-hidden="true"></i>
+            </button>
+
+            <div class="timeline-wrap">
+              <label class="field-label sr-only" for="master-timeline">Hoofdtijdlijn</label>
+              <input type="range" id="master-timeline" class="range-slider" min="0" max="10" step="0.01" value="0" oninput="scrubMasterFromSlider(this.value)" disabled>
+              <span class="kicker tabular" id="master-time-display" style="min-width:110px; text-align:right;">0.00 / 0.00 s</span>
+            </div>
+
+            <div class="field-group" style="flex-direction:row; align-items:center; gap:var(--space-xs);">
+              <label class="field-label" for="playback-speed">Snelheid</label>
+              <select id="playback-speed" class="field-select" style="min-height:38px; width:auto;" onchange="setPlaybackSpeed(this.value)">
+                <option value="0.25">0.25×</option>
+                <option value="0.5" selected>0.50×</option>
+                <option value="1">1.00×</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Synchronisatie-offset (-10s tot +10s) met dedicated +1 / -1 frame knoppen -->
+          <div class="sync-panel">
+            <div>
+              <label class="field-label" for="sync-offset-slider">Tijds-offset zijaanzicht (-10 s tot +10 s)</label>
+              <div class="tabular" id="sync-offset-readout" style="font-family:var(--font-headline); font-weight:700; color:var(--primary);">+0.00 s (0 frames)</div>
+            </div>
+
+            <div class="sync-slider-box">
+              <input type="range" id="sync-offset-slider" class="range-slider" min="-10" max="10" step="0.01" value="0" oninput="setSyncOffsetFromSlider(this.value)">
+              <div class="sync-scale-labels tabular">
+                <span>-10 s</span>
+                <span>-5 s</span>
+                <span>0 s</span>
+                <span>+5 s</span>
+                <span>+10 s</span>
+              </div>
+            </div>
+
+            <div class="sync-frame-controls">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="nudgeSyncFrame(-1)" title="Zijaanzicht 1 frame terug verschuiven">
+                <i data-lucide="skip-back" aria-hidden="true"></i>
+                <span>-1 frame</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="nudgeSyncFrame(1)" title="Zijaanzicht 1 frame vooruit verschuiven">
+                <span>+1 frame</span>
+                <i data-lucide="skip-forward" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="resetSyncOffset()">0 s</button>
+              <select id="sync-fps-select" class="field-select" style="min-height:38px; width:auto;" aria-label="Framerate voor frame-stappen" onchange="setVideoFps(this.value)">
+                <option value="30" selected>30 fps</option>
+                <option value="60">60 fps</option>
+                <option value="25">25 fps</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Knoppen voor vastleggen van de 4 Key Moments zonder scrollen -->
+          <div class="capture-bar" role="group" aria-label="Key Moments direct vastleggen">
+            <button type="button" class="capture-btn" id="cap-btn-1" onclick="captureKeyMoment(1)">
+              <span class="capture-btn-title"><i data-lucide="camera" aria-hidden="true"></i> Vastleggen KM 1</span>
+              <span class="capture-btn-sub" id="cap-sub-1">APFC · Vroege vertraging</span>
+            </button>
+            <button type="button" class="capture-btn" id="cap-btn-2" onclick="captureKeyMoment(2)">
+              <span class="capture-btn-title"><i data-lucide="camera" aria-hidden="true"></i> Vastleggen KM 2</span>
+              <span class="capture-btn-sub" id="cap-sub-2">PFC · Voorbereidende remstap</span>
+            </button>
+            <button type="button" class="capture-btn" id="cap-btn-3" onclick="captureKeyMoment(3)">
+              <span class="capture-btn-title"><i data-lucide="camera" aria-hidden="true"></i> Vastleggen KM 3</span>
+              <span class="capture-btn-sub" id="cap-sub-3">FFC · Keerpunt &amp; afzet</span>
+            </button>
+            <button type="button" class="capture-btn" id="cap-btn-4" onclick="captureKeyMoment(4)">
+              <span class="capture-btn-title"><i data-lucide="camera" aria-hidden="true"></i> Vastleggen KM 4</span>
+              <span class="capture-btn-sub" id="cap-sub-4">AFC · Eerste uitstap</span>
+            </button>
+          </div>
+          <div class="dock-feedback" id="dock-feedback" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 4. DE 4 KEY MOMENTS ONDER ELKAAR -->
+      <section class="km-stack no-print" id="km-section" aria-labelledby="km-section-title">
+        <div>
+          <span class="kicker">Stap 3 · Gestructureerde Kijkpunten &amp; Scoring</span>
+          <h2 id="km-section-title" class="section-heading">De 4 Key Moments van de 180° COD</h2>
+          <p class="section-sub">Vergelijk elk vastgelegd beeld met een optioneel referentiebeeld, open de zoom- &amp; tekenmodal voor gedetailleerde markeringen, vink leeftijdsspecifieke fouten af (<span id="active-cat-inline">U15</span>) en ken 0–2 punten toe.</p>
+        </div>
+        <div id="km-cards-container" class="km-stack"></div>
+      </section>
+
+      <!-- 5. HET RAPPORT (1-PAGINA PDF & PNG EXPORT) -->
+      <section class="video-workspace" aria-labelledby="report-section-title">
+        <div class="report-toolbar no-print">
+          <div>
+            <span class="kicker">Stap 4 · Klinisch &amp; Technisch Rapport</span>
+            <h2 id="report-section-title" class="section-heading">1-Pagina Observatierapport &amp; Export</h2>
+            <p class="section-sub">Automatisch samengesteld overzicht afgestemd op de geselecteerde leeftijdscategorie, klaar voor export als PNG of 1-pagina PDF.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-secondary" onclick="exportReportPNG()">
+              <i data-lucide="image" aria-hidden="true"></i>
+              <span>Exporteer PNG</span>
+            </button>
+            <button type="button" class="btn btn-primary" onclick="exportReportPDF()">
+              <i data-lucide="file-text" aria-hidden="true"></i>
+              <span>Exporteer PDF (1 pagina)</span>
+            </button>
+            <button type="button" class="btn btn-ghost" onclick="printReportSheet()" title="Open afdrukvenster om direct als 1-pagina PDF op te slaan">
+              <i data-lucide="printer" aria-hidden="true"></i>
+              <span>Afdrukken / Print-PDF</span>
+            </button>
+          </div>
+        </div>
+        <div class="dock-feedback no-print" id="export-feedback" role="status" aria-live="polite"></div>
+
+        <!-- Visueel 1-pagina rapport -->
+        <div class="report-sheet" id="report-sheet">
+          <div class="report-head">
+            <div>
+              <span class="kicker">180° Change of Direction · Jeugdvoetbal</span>
+              <h2 class="section-heading" style="margin-top:2px;">Video-Observatierapport</h2>
+            </div>
+            <span class="chip" id="rep-cat-chip" data-status="info">Categorie U15</span>
+          </div>
+
+          <div class="report-meta-grid">
+            <div class="report-meta-item">
+              <span class="kicker">Speler</span>
+              <strong id="rep-player">—</strong>
+            </div>
+            <div class="report-meta-item">
+              <span class="kicker">Datum</span>
+              <strong class="tabular" id="rep-date">2026-12-15</strong>
+            </div>
+            <div class="report-meta-item">
+              <span class="kicker">Categorie</span>
+              <strong id="rep-cat">U15</strong>
+            </div>
+            <div class="report-meta-item">
+              <span class="kicker">Afzetvoet</span>
+              <strong id="rep-foot">Rechts</strong>
+            </div>
+          </div>
+
+          <!-- Samenvatting / Conclusie (GEEN synchronisatieverschil!) -->
+          <div class="report-summary-row">
+            <div class="status-card" id="rep-score-card" data-status="info">
+              <span class="kicker">Totaalscore</span>
+              <div class="metric-val tabular" id="rep-score-val">— / 8</div>
+              <p class="metric-note" id="rep-score-sub">Nog niet volledig gescoord</p>
+            </div>
+            <div class="status-card" id="rep-risk-card" data-status="info">
+              <span class="kicker">Blessurerisicoprofiel</span>
+              <div class="metric-val" id="rep-risk-val">Nog onbepaald</div>
+              <p class="metric-note" id="rep-risk-sub">Leeftijdskalibratie U15</p>
+            </div>
+            <div class="status-card" id="rep-perf-card" data-status="info">
+              <span class="kicker">Prestatiekwaliteit</span>
+              <div class="metric-val" id="rep-perf-val">Nog onbepaald</div>
+              <p class="metric-note" id="rep-perf-sub">Gebaseerd op KM 1–4</p>
+            </div>
+          </div>
+
+          <!-- 2x2 Key Moments Grid -->
+          <div class="report-km-grid" id="report-km-grid"></div>
+
+          <div class="sources-footer">
+            <strong>Wetenschappelijke basis:</strong> Dos’Santos et al. (2018, 2019, 2020, 2021) — rol van APFC, PFC, FFC en techniek-modificatie met externe cues; Santoro et al. (2021) — biomechanische karakterisering van de AFC-uitstap; Hewit et al. (2013) — kwalitatieve 180°-COD fasering; Sasaki et al. (2011) — rompkinematica; Horvath et al. (2026) — bilaterale asymmetrie; Kumahara et al. (2021) — rompstabiliteit bij jeugdspelers.
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- GESPLITSTE ZOOM- & TEKENMODAL -->
+  <div class="modal-overlay no-print" id="zoom-modal" role="dialog" aria-modal="true" aria-labelledby="zoom-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <span class="kicker" id="zoom-modal-kicker">Key Moment Zoom &amp; Tekenwerkruimte</span>
+          <h2 class="section-heading" id="zoom-modal-title">Zoom Voorzijde</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeZoomModal()">
+          <i data-lucide="x" aria-hidden="true"></i>
+          <span>Sluiten</span>
+        </button>
+      </div>
+
+      <div class="modal-toolbar" role="toolbar" aria-label="Tekengereedschap">
+        <button type="button" class="tool-btn is-active" data-tool="select" onclick="setDrawTool('select')" title="Selecteer en verplaats getekende vormen met de muis">
+          <i data-lucide="mouse-pointer" aria-hidden="true"></i>
+          <span>Selecteren / Verplaatsen</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="free" onclick="setDrawTool('free')">
+          <i data-lucide="pencil" aria-hidden="true"></i>
+          <span>Vrij tekenen</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="circle" onclick="setDrawTool('circle')">
+          <i data-lucide="circle" aria-hidden="true"></i>
+          <span>Cirkel</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="arrow" onclick="setDrawTool('arrow')">
+          <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+          <span>Pijl</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="eraser" onclick="setDrawTool('eraser')">
+          <i data-lucide="eraser" aria-hidden="true"></i>
+          <span>Gum</span>
+        </button>
+
+        <div style="display:flex; align-items:center; gap:6px; margin-left:var(--space-sm);" aria-label="Tekenkleur">
+          <button type="button" class="color-swatch is-active" data-color="red" onclick="setDrawColor('red')" aria-label="Rood"></button>
+          <button type="button" class="color-swatch" data-color="teal" onclick="setDrawColor('teal')" aria-label="Teal"></button>
+          <button type="button" class="color-swatch" data-color="amber" onclick="setDrawColor('amber')" aria-label="Oranje"></button>
+          <button type="button" class="color-swatch" data-color="white" onclick="setDrawColor('white')" aria-label="Wit"></button>
+        </div>
+
+        <div style="margin-left:auto; display:flex; gap:var(--space-xs);">
+          <button type="button" class="tool-btn" onclick="undoDrawing()">
+            <i data-lucide="undo-2" aria-hidden="true"></i>
+            <span>Ongedaan maken</span>
+          </button>
+          <button type="button" class="tool-btn" onclick="clearDrawingsInModal()">
+            <i data-lucide="trash-2" aria-hidden="true"></i>
+            <span>Wis tekeningen</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-split-body">
+        <!-- Links: Key Moment beeld met teken-canvas -->
+        <div class="modal-pane">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="kicker" id="modal-left-label">Key Moment Beeld (tekenbaar)</span>
+            <span class="kicker" id="modal-tool-hint">Sleep een vorm om te verplaatsen</span>
+          </div>
+          <div class="modal-canvas-wrap">
+            <canvas id="modal-draw-canvas" width="800" height="600"></canvas>
+          </div>
+        </div>
+
+        <!-- Rechts: Referentiebeeld -->
+        <div class="modal-pane">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs);">
+            <span class="kicker" id="modal-right-label">Referentiebeeld</span>
+            <label class="btn btn-secondary btn-sm" for="modal-ref-upload" style="min-height:32px; cursor:pointer;">
+              <i data-lucide="upload" aria-hidden="true"></i>
+              <span>Referentie kiezen</span>
+            </label>
+            <input type="file" id="modal-ref-upload" class="sr-file-input" accept="image/*" onchange="handleModalRefUpload(this)">
+          </div>
+          <div class="modal-ref-wrap" id="modal-ref-wrap">
+            <img id="modal-ref-img" alt="Referentiebeeld ter vergelijking" style="display:none;">
+            <span class="img-empty-txt" id="modal-ref-empty">Geen referentiebeeld geüpload voor dit aanzicht. Upload optioneel een referentiefoto om naast het Key Moment te vergelijken.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* =====================================================================
+       SCIENTIFIC KNOWLEDGE BASE (4 Key Moments × 3 Age Categories U10/U15/U18)
+       All strings use backtick template literals for safe apostrophe handling.
+       ===================================================================== */
+    const KM_DEFINITIONS = [
+      {
+        id: 1,
+        code: `KM 1`,
+        shortName: `APFC · Vroege Vertraging`,
+        title: `Key Moment 1 — Vroege Vertraging (APFC: Eerste Remstap)`,
+        freezeInstruction: `Zet de video stil op het moment van volledig grondcontact (mid-stance) van de 3e laatste stap vóór de draailijn (APFC), waarop de speler in rechte lijn begint af te remmen.`,
+        kijkpunten: [
+          { kp: 1, title: `Horizontale rempositie`, desc: `Voet wordt ver vóór het zwaartepunt (COM) geplaatst om vroegtijdig achterwaartse remimpuls op te bouwen.` },
+          { kp: 2, title: `Actieve COM-verlaging`, desc: `Duidelijke buiging in heup, knie en enkel (triple flexie) zonder overmatig voorover klappen van de romp.` },
+          { kp: 3, title: `Neutrale frontale uitlijning`, desc: `Enkel, knie en heup blijven recht in één lijn zonder zijwaarts wegkantelen van het bovenlichaam.` }
+        ],
+        errorsByAge: {
+          U10: [
+            { id: `km1_u10_1`, kp: 1, highRisk: false, text: `Remt pas laat af met kleine huppelende stapjes vlak voor de draailijn (APFC overgeslagen).` },
+            { id: `km1_u10_2`, kp: 2, highRisk: false, text: `Blijft rechtop lopen met hoge heupen en nauwelijks gebogen knieën tijdens het afremmen.` },
+            { id: `km1_u10_3`, kp: 3, highRisk: false, text: `Zwaait breed met de armen voor balans waardoor de romp zijwaarts wiebelt.` }
+          ],
+          U15: [
+            { id: `km1_u15_1`, kp: 1, highRisk: false, text: `Te korte APFC-rempas onder het zwaartepunt, waardoor alle remdruk op het keerpunt terechtkomt.` },
+            { id: `km1_u15_2`, kp: 2, highRisk: true, text: `Stijve landing met gestrekte knieën (< 30° flexie) tijdens het opvangen van de aanloopsnelheid.` },
+            { id: `km1_u15_3`, kp: 3, highRisk: true, text: `Knie zakt naar binnen (knievalgus) of heup draait in tijdens de vroege remstap door groeispurt-instabiliteit.` }
+          ],
+          U18: [
+            { id: `km1_u18_1`, kp: 1, highRisk: false, text: `Te verticale rempiek bij hoge aanloopsnelheid in plaats van horizontale achterwaartse remkracht.` },
+            { id: `km1_u18_2`, kp: 2, highRisk: false, text: `Overmatige voorwaartse rompinclinatie (> 15°), waardoor het zwaartepunt vóór de remvoet blijft doorschieten.` },
+            { id: `km1_u18_3`, kp: 3, highRisk: true, text: `Asymmetrische of stijvere remcontrole tussen het dominante en niet-dominante been.` }
+          ]
+        },
+        coachingCueByAge: {
+          U10: `“Maak jezelf klein als een schaatser zodra je de lijn nadert — grote rempas vóór je uit.”`,
+          U15: `“Grijp het gras vroeg vóór je en laat je heupen zakken op de derde laatste pas.”`,
+          U18: `“Duw de grond vroeg naar voren weg met lage heupen voordat je gaat indraaien.”`
+        },
+        exerciseByAge: {
+          U10: `Sprint-naar-Rem-Bevries (5 m + 10 m): aanlopen, in 2 grote rempassen stilstaan en 2 tellen laag balanceren.`,
+          U15: `Excentrische Remzone-Ladders (80% snelheid): gecontroleerde 3-staps remzone met focus op zachte kniebuiging en rechte knie-lijn.`,
+          U18: `Horizontale Rem-naar-Sprint (15 m op 90–100%): maximale APFC-remming binnen een 3 m remzone, ondersteund door excentrische beentraining.`
+        }
+      },
+      {
+        id: 2,
+        code: `KM 2`,
+        shortName: `PFC · Voorbereiding`,
+        title: `Key Moment 2 — Voorbereidende Remstap (PFC: Penultimate Foot Contact)`,
+        freezeInstruction: `Zet de video stil op het diepste punt van kniebuiging tijdens de één-na-laatste stap (PFC) direct vóórdat de afzetvoet de draailijn raakt.`,
+        kijkpunten: [
+          { kp: 1, title: `Diepe triple flexie`, desc: `Gelijktijdige diepe buiging in enkel, knie en heup om het zwaartepunt te verlagen en restsnelheid te absorberen.` },
+          { kp: 2, title: `Vroege bekken- & hoofdrotatie`, desc: `Hoofd en bekken draaien al gedeeltelijk richting de nieuwe looprichting om de draaibelasting op de plantvoet te verlagen.` },
+          { kp: 3, title: `Stabiele rompcontrole`, desc: `Romp blijft recht en stabiel boven het steunvlak zonder zijwaarts weg te zakken.` }
+        ],
+        errorsByAge: {
+          U10: [
+            { id: `km2_u10_1`, kp: 1, highRisk: false, text: `Weinig buiging in heup en knie tijdens de voorbereidende pas; stuitert door naar de draai.` },
+            { id: `km2_u10_2`, kp: 2, highRisk: false, text: `Blijft met hoofd en borst strak vooruit kijken tot na het neerzetten van de draaivoet.` },
+            { id: `km2_u10_3`, kp: 3, highRisk: false, text: `Bovenlichaam valt naar voren of wiebelt zijwaarts uit balans vlak voor de plantvoet.` }
+          ],
+          U15: [
+            { id: `km2_u15_1`, kp: 1, highRisk: true, text: `Beperkte heup- en kniebuiging (“op de tenen remmen”), waardoor een hoog COM ontstaat bij het indraaien.` },
+            { id: `km2_u15_2`, kp: 2, highRisk: false, text: `Geen voorrotatie van het bekken in PFC; de hele 180°-draai moet in één stap op de plantvoet gebeuren.` },
+            { id: `km2_u15_3`, kp: 3, highRisk: true, text: `Zijwaartse rompkanteling (laterale rompflexie) tijdens de diepe remstap door beperkte core-stabiliteit.` }
+          ],
+          U18: [
+            { id: `km2_u18_1`, kp: 1, highRisk: false, text: `Onvoldoende horizontale remverhouding door te kort PFC-grondcontact en te weinig triple flexie.` },
+            { id: `km2_u18_2`, kp: 2, highRisk: false, text: `Te vroege volledige indraai van het onderlichaam in PFC, wat de achterwaartse remkracht belemmert.` },
+            { id: `km2_u18_3`, kp: 3, highRisk: true, text: `Grote voorwaartse hoekverplaatsing van de romp tussen eerste contact en diepste buiging.` }
+          ]
+        },
+        coachingCueByAge: {
+          U10: `“Rem af als een auto en kijk alvast over je schouder naar waar je straks naartoe rent.”`,
+          U15: `“Zet de rem erop, laat je heupen zakken en draai je navel alvast richting de uitgang.”`,
+          U18: `“Laat je zwaartepunt diep zakken op de voorlaatste pas terwijl je heupen al opendraaien.”`
+        },
+        exerciseByAge: {
+          U10: `Kijk-en-Draai Spel (5 m + 180°): coach toont een kleurenpion in de nieuwe richting; speler draait hoofd tijdens de rempas en roept de kleur.`,
+          U15: `PFC Drop-and-Pivot (80% inzet): aanlopen, diep wegzakken op het voorbereidende been met bewuste heupbuiging en lichte bekkenrotatie.`,
+          U18: `505-Voorbereiding met Weerstandsband & Core Control: heupweerstand op 5 m aanloop gevolgd door diepe PFC-remming zonder rompknik.`
+        }
+      },
+      {
+        id: 3,
+        code: `KM 3`,
+        shortName: `FFC · Keerpunt & Afzet`,
+        title: `Key Moment 3 — Keerpunt & Afzet (FFC: Final Foot Contact)`,
+        freezeInstruction: `Zet de video stil op het diepste omslagpunt van de afzetvoet (FFC) op de draailijn — precies wanneer afremmen overgaat in wegduwen.`,
+        kijkpunten: [
+          { kp: 1, title: `Horizontale afzetvector`, desc: `Stevige voetplaatsing en snelle overgang naar explosieve horizontale afzet richting de nieuwe looprichting (korte grondcontacttijd).` },
+          { kp: 2, title: `Rompinclinatie richting exit`, desc: `De romp helt actief in de nieuwe bewegingsrichting zonder zijwaartse knik over of weg van het standbeen.` },
+          { kp: 3, title: `Veilige frontale knie-uitlijning`, desc: `Knie blijft recht boven voet/enkel zonder naar binnen te klappen (geen dynamische knievalgus of overstrekking).` }
+        ],
+        errorsByAge: {
+          U10: [
+            { id: `km3_u10_1`, kp: 1, highRisk: false, text: `Blijft lang op de plantvoet staan (> 0.50 s) en springt omhoog in plaats van horizontaal weg te duwen.` },
+            { id: `km3_u10_2`, kp: 2, highRisk: false, text: `Bovenlichaam blijft achterover hangen richting de oude richting tijdens het wegduwen.` },
+            { id: `km3_u10_3`, kp: 3, highRisk: true, text: `Knie zakt duidelijk naar binnen of plantvoet blokkeert recht vooruit waardoor draaien stokt.` }
+          ],
+          U15: [
+            { id: `km3_u15_1`, kp: 1, highRisk: false, text: `Te veel verticale afzetkracht en te weinig horizontale stuwkracht bij het wegduwen.` },
+            { id: `km3_u15_2`, kp: 2, highRisk: true, text: `Duidelijke laterale rompflexie (romp knikt zijwaarts weg over de plantvoet), wat het knie-abductiemoment sterk verhoogt.` },
+            { id: `km3_u15_3`, kp: 3, highRisk: true, text: `Uitgesproken dynamische knievalgus (FPKPA > 25–40°) bij weinig gebogen knie — verhoogd VKB-risico.` }
+          ],
+          U18: [
+            { id: `km3_u18_1`, kp: 1, highRisk: false, text: `Lange grondcontacttijd (> 0.40 s) door onvoldoende reactieve kracht voor een snelle omschakeling.` },
+            { id: `km3_u18_2`, kp: 2, highRisk: true, text: `Onvoldoende rompinclinatie richting de exit of zijwaartse rompverplaatsing bij hoge snelheid.` },
+            { id: `km3_u18_3`, kp: 3, highRisk: true, text: `Overmatig wijde voetplaatsing met binnenwaarts ingedraaide knie/voet (hoge gewrichtsmomenten).` }
+          ]
+        },
+        coachingCueByAge: {
+          U10: `“Raak de grond zo kort mogelijk aan alsof het gras heet is en duw jezelf schuin naar voren weg!”`,
+          U15: `“Houd je knie recht boven je teen en pons de grond krachtig achter je weg!”`,
+          U18: `“Pons de grond zo snel mogelijk horizontaal weg terwijl je borst direct naar de uitgang helt.”`
+        },
+        exerciseByAge: {
+          U10: `Heet-Gras Zijwaartse Sprongen & Korte Draai: korte eenbenige side-hops met directe veerkrachtige afzet gevolgd door 5 m sprint.`,
+          U15: `Techniek-Modificatie 180° Cut met Live Feedback: 5 m sprint, gecontroleerde plantvoet-uitlijning (“kussen en wegduwen”) en video-terugkoppeling.`,
+          U18: `Reactieve Skater-Hops naar 180° Pro-Agility: horizontale plyometrie (snelle & trage stretch-shortening cycle) direct gevolgd door maximale 180°-draai.`
+        }
+      },
+      {
+        id: 4,
+        code: `KM 4`,
+        shortName: `AFC · Eerste Uitstap`,
+        title: `Key Moment 4 — Eerste Uitstap & Heracceleratie (AFC: First Accelerating Foot Contact)`,
+        freezeInstruction: `Zet de video stil bij het volledig grondcontact (push-off) van de eerste acceleratiestap (AFC) direct ná de 180°-draai in de nieuwe looprichting.`,
+        kijkpunten: [
+          { kp: 1, title: `Voetplaatsing parallel aan richting`, desc: `De eerste uitstap landt direct recht (parallel) in de nieuwe looprichting zonder zijwaartse omweg.` },
+          { kp: 2, title: `Voorwaartse rompinclinatie`, desc: `Schouders en romp leunen krachtig naar voren in sprint-acceleratiepositie voor maximale horizontale stuwkracht.` },
+          { kp: 3, title: `Compacte rotatie & explosieve pas`, desc: `Armen en vrije been blijven compact bij de middellijn tijdens de draai (kleine rotatie-inertie) en openen met ruime eerste paslengte.` }
+        ],
+        errorsByAge: {
+          U10: [
+            { id: `km4_u10_1`, kp: 1, highRisk: false, text: `Eerste voetcontact landt meer dan 30° schuin uit de lijn (“uit de bocht vliegen”).` },
+            { id: `km4_u10_2`, kp: 2, highRisk: false, text: `Komt bij de eerste stap direct rechtop omhoog zonder voorwaartse versnellingshouding.` },
+            { id: `km4_u10_3`, kp: 3, highRisk: false, text: `Armen en vrije been zwaaien wijd uit tijdens het indraaien (hoge rotatie-inertie).` }
+          ],
+          U15: [
+            { id: `km4_u15_1`, kp: 1, highRisk: false, text: `Te korte eerste uitstap of te veel opwaartse sprongimpuls op de AFC, wat heracceleratie vertraagt.` },
+            { id: `km4_u15_2`, kp: 2, highRisk: false, text: `Late voorwaartse rompinclinatie of verlies van rompspanning bij de start van de nieuwe sprint.` },
+            { id: `km4_u15_3`, kp: 3, highRisk: false, text: `Kruisende eerste pas of onrustige armactie die de rechte versnellingslijn verstoort.` }
+          ],
+          U18: [
+            { id: `km4_u18_1`, kp: 1, highRisk: false, text: `Suboptimale verhouding tussen staplengte en horizontale grondreactiekracht op de AFC (te veel verticale kracht).` },
+            { id: `km4_u18_2`, kp: 2, highRisk: false, text: `Asymmetrische rompverplaatsing of tragere late heracceleratie na draaien over de niet-dominante zijde.` },
+            { id: `km4_u18_3`, kp: 3, highRisk: false, text: `Onnodig energieverlies door wijde armzwaai tijdens het uitstappen, wat kostbare milliseconden kost.` }
+          ]
+        },
+        coachingCueByAge: {
+          U10: `“Houd je ellebogen dicht bij je lichaam tijdens de draai en schiet laag als een raket weg!”`,
+          U15: `“Zet je eerste stap kaarsrecht op de lijn en duw je borst laag naar voren.”`,
+          U18: `“Explosieve eerste stap recht vooruit — maximale horizontale duw met compacte armen.”`
+        },
+        exerciseByAge: {
+          U10: `Raketstart na 180°-Draai (5 m): start vanuit lage positie met rug naar het doel, compact indraaien en eerste stap recht door poortje.`,
+          U15: `Richtingspoort-Acceleratie (5 m + 180° + 5 m): twee smalle poortjes direct na de draailijn verplichten een rechte parallelle eerste uitstap.`,
+          U18: `Mod505 & Pro-Agility Bilaterale Sprint (Links vs. Rechts): maximale heracceleratie (eventueel met lichte weerstand eerste 5 m) om AFC-stuwkracht en symmetrie te meten.`
+        }
+      }
+    ];
+
+    /* =====================================================================
+       APPLICATION STATE (JSON-serializable portion vs in-memory binary media)
+       ===================================================================== */
+    const DEFAULT_STATE = {
+      profile: {
+        name: ``,
+        date: `2026-12-15`,
+        category: `U15`,
+        plantFoot: `Rechts`
+      },
+      syncOffset: 0,
+      fps: 30,
+      kmScores: { 1: null, 2: null, 3: null, 4: null },
+      checkedErrors: {},
+      customErrors: { 1: [], 2: [], 3: [], 4: [] },
+      drawings: {
+        1: { front: [], side: [] },
+        2: { front: [], side: [] },
+        3: { front: [], side: [] },
+        4: { front: [], side: [] }
+      },
+      capturedTimes: {
+        1: { front: null, side: null },
+        2: { front: null, side: null },
+        3: { front: null, side: null },
+        4: { front: null, side: null }
+      }
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    /* In-memory media storage (never sent to setAppState) */
+    const mediaStore = {
+      videoUrls: { front: null, side: null },
+      kmFrames: {
+        1: { front: null, side: null },
+        2: { front: null, side: null },
+        3: { front: null, side: null },
+        4: { front: null, side: null }
+      },
+      refImages: {
+        1: { front: null, side: null },
+        2: { front: null, side: null },
+        3: { front: null, side: null },
+        4: { front: null, side: null }
+      },
+      imageCache: new Map()
+    };
+
+    /* Playback & Modal runtime state */
+    let isPlaying = false;
+    let playbackRafId = null;
+    let activeModal = { open: false, kmId: 1, side: `front` };
+    let drawTool = `select`;
+    let drawColorKey = `red`;
+    let selectedShapeId = null;
+    let dragContext = null;
+
+    /* =====================================================================
+       INITIALIZATION & STATE PERSISTENCE (notebookAppApi)
+       ===================================================================== */
+    async function initApp() {
+      if (window.lucide) {
+        try { window.lucide.createIcons(); } catch (e) {}
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            restoreFromState(saved);
+          }
+        } catch (e) {
+          /* Fallback cleanly to defaults if host state is empty */
+        }
+      }
+
+      applyProfileToDOM();
+      applySyncOffsetToDOM();
+      renderAllKeyMoments();
+      updateSummaryAndReport();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    function restoreFromState(saved) {
+      if (saved.profile) {
+        appState.profile = {
+          name: typeof saved.profile.name === `string` ? saved.profile.name : ``,
+          date: typeof saved.profile.date === `string` ? saved.profile.date : `2026-12-15`,
+          category: [`U10`, `U15`, `U18`].includes(saved.profile.category) ? saved.profile.category : `U15`,
+          plantFoot: [`Rechts`, `Links`].includes(saved.profile.plantFoot) ? saved.profile.plantFoot : `Rechts`
+        };
+      }
+      if (typeof saved.syncOffset === `number`) {
+        appState.syncOffset = clamp(saved.syncOffset, -10, 10);
+      }
+      if ([25, 30, 60].includes(saved.fps)) {
+        appState.fps = saved.fps;
+      }
+      if (saved.kmScores) {
+        [1, 2, 3, 4].forEach(function (k) {
+          const v = saved.kmScores[k];
+          appState.kmScores[k] = (v === 0 || v === 1 || v === 2) ? v : null;
+        });
+      }
+      if (saved.checkedErrors && typeof saved.checkedErrors === `object`) {
+        appState.checkedErrors = saved.checkedErrors;
+      }
+      if (saved.customErrors && typeof saved.customErrors === `object`) {
+        [1, 2, 3, 4].forEach(function (k) {
+          appState.customErrors[k] = Array.isArray(saved.customErrors[k]) ? saved.customErrors[k] : [];
+        });
+      }
+      if (saved.drawings && typeof saved.drawings === `object`) {
+        [1, 2, 3, 4].forEach(function (k) {
+          if (saved.drawings[k]) {
+            appState.drawings[k] = {
+              front: Array.isArray(saved.drawings[k].front) ? saved.drawings[k].front : [],
+              side: Array.isArray(saved.drawings[k].side) ? saved.drawings[k].side : []
+            };
+          }
+        });
+      }
+      if (saved.capturedTimes && typeof saved.capturedTimes === `object`) {
+        [1, 2, 3, 4].forEach(function (k) {
+          if (saved.capturedTimes[k]) {
+            appState.capturedTimes[k] = {
+              front: typeof saved.capturedTimes[k].front === `number` ? saved.capturedTimes[k].front : null,
+              side: typeof saved.capturedTimes[k].side === `number` ? saved.capturedTimes[k].side : null
+            };
+          }
+        });
+      }
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {
+          /* Non-fatal if previewing standalone */
+        }
+      }
+    }
+
+    /* =====================================================================
+       UTILITIES
+       ===================================================================== */
+    function clamp(val, min, max) {
+      return Math.min(max, Math.max(min, val));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function getCssColor(tokenName) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(tokenName).trim();
+      return val || `#0f7c8a`;
+    }
+
+    function getDrawColorHex(colorKey) {
+      const map = {
+        red: `--draw-red`,
+        teal: `--draw-teal`,
+        amber: `--draw-amber`,
+        white: `--draw-white`
+      };
+      return getCssColor(map[colorKey] || `--draw-red`);
+    }
+
+    function getImageObject(src) {
+      return new Promise(function (resolve) {
+        if (!src) { resolve(null); return; }
+        if (mediaStore.imageCache.has(src)) {
+          const cached = mediaStore.imageCache.get(src);
+          if (cached.complete) { resolve(cached); return; }
+        }
+        const img = new Image();
+        img.onload = function () {
+          mediaStore.imageCache.set(src, img);
+          resolve(img);
+        };
+        img.onerror = function () { resolve(null); };
+        img.src = src;
+      });
+    }
+
+    /* =====================================================================
+       SECTION 2: PROFILE & RESET
+       ===================================================================== */
+    function applyProfileToDOM() {
+      const nameEl = document.getElementById(`player-name`);
+      if (nameEl) nameEl.value = appState.profile.name || ``;
+      const dateEl = document.getElementById(`obs-date`);
+      if (dateEl) dateEl.value = appState.profile.date || `2026-12-15`;
+
+      document.querySelectorAll(`[data-cat]`).forEach(function (btn) {
+        btn.classList.toggle(`is-active`, btn.dataset.cat === appState.profile.category);
+      });
+      document.querySelectorAll(`[data-foot]`).forEach(function (btn) {
+        btn.classList.toggle(`is-active`, btn.dataset.foot === appState.profile.plantFoot);
+      });
+      const catInline = document.getElementById(`active-cat-inline`);
+      if (catInline) catInline.textContent = appState.profile.category;
+    }
+
+    function updateProfileField(key, value) {
+      appState.profile[key] = value;
+      updateSummaryAndReport();
+      persistState();
+    }
+
+    function setCategory(cat) {
+      appState.profile.category = cat;
+      applyProfileToDOM();
+      renderAllKeyMoments();
+      updateSummaryAndReport();
+      persistState();
+    }
+
+    function setPlantFoot(foot) {
+      appState.profile.plantFoot = foot;
+      applyProfileToDOM();
+      updateSummaryAndReport();
+      persistState();
+    }
+
+    function handleResetAll(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Klik opnieuw om te wissen`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            if (span) span.textContent = `Sessie wissen`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      const span = btn.querySelector(`span`);
+      if (span) span.textContent = `Sessie wissen`;
+
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      [1, 2, 3, 4].forEach(function (k) {
+        mediaStore.kmFrames[k] = { front: null, side: null };
+        mediaStore.refImages[k] = { front: null, side: null };
+      });
+      applyProfileToDOM();
+      applySyncOffsetToDOM();
+      updateCaptureButtonBadges();
+      renderAllKeyMoments();
+      updateSummaryAndReport();
+      persistState();
+    }
+
+    /* =====================================================================
+       SECTION 3: SYNCHRONIZED DUAL VIDEO PLAYER
+       ===================================================================== */
+    function handleVideoDragOver(evt) {
+      evt.preventDefault();
+    }
+
+    function handleVideoDrop(evt, side) {
+      evt.preventDefault();
+      const files = evt.dataTransfer && evt.dataTransfer.files;
+      if (files && files[0]) {
+        loadVideoFile(side, files[0]);
+      }
+    }
+
+    function handleVideoUpload(side, inputEl) {
+      if (inputEl && inputEl.files && inputEl.files[0]) {
+        loadVideoFile(side, inputEl.files[0]);
+      }
+    }
+
+    function loadVideoFile(side, file) {
+      const videoEl = document.getElementById(side === `front` ? `video-front` : `video-side`);
+      const stageEl = document.getElementById(side === `front` ? `front-stage-box` : `side-stage-box`);
+      if (!videoEl || !stageEl) return;
+
+      if (mediaStore.videoUrls[side]) {
+        URL.revokeObjectURL(mediaStore.videoUrls[side]);
+      }
+      const url = URL.createObjectURL(file);
+      mediaStore.videoUrls[side] = url;
+
+      pausePlayback();
+      videoEl.src = url;
+      videoEl.load();
+
+      videoEl.onloadedmetadata = function () {
+        stageEl.classList.add(`has-video`);
+        stageEl.classList.remove(`is-portrait`, `is-landscape`);
+        if (videoEl.videoHeight > videoEl.videoWidth) {
+          stageEl.classList.add(`is-portrait`);
+        } else {
+          stageEl.classList.add(`is-landscape`);
+        }
+
+        const speedEl = document.getElementById(`playback-speed`);
+        const rate = speedEl ? parseFloat(speedEl.value) : 0.5;
+        videoEl.playbackRate = rate;
+
+        refreshTransportUI();
+        syncVideosToMasterTime(getMasterVideoTime());
+      };
+    }
+
+    function getMasterElement() {
+      const front = document.getElementById(`video-front`);
+      const side = document.getElementById(`video-side`);
+      if (front && front.readyState >= 1) return { el: front, isFrontMaster: true };
+      if (side && side.readyState >= 1) return { el: side, isFrontMaster: false };
+      return { el: null, isFrontMaster: true };
+    }
+
+    function getMasterVideoTime() {
+      const m = getMasterElement();
+      return m.el ? m.el.currentTime : 0;
+    }
+
+    function refreshTransportUI() {
+      const m = getMasterElement();
+      const hasAny = Boolean(m.el);
+      const playBtn = document.getElementById(`btn-play-pause`);
+      const prevBtn = document.getElementById(`btn-master-prev-frame`);
+      const nextBtn = document.getElementById(`btn-master-next-frame`);
+      const timeline = document.getElementById(`master-timeline`);
+
+      if (playBtn) playBtn.disabled = !hasAny;
+      if (prevBtn) prevBtn.disabled = !hasAny;
+      if (nextBtn) nextBtn.disabled = !hasAny;
+      if (timeline) {
+        timeline.disabled = !hasAny;
+        if (m.el && m.el.duration) {
+          timeline.max = m.el.duration.toFixed(3);
+        }
+      }
+      updateTimeBadges();
+    }
+
+    function updateTimeBadges() {
+      const front = document.getElementById(`video-front`);
+      const side = document.getElementById(`video-side`);
+      const frontBadge = document.getElementById(`front-time-badge`);
+      const sideBadge = document.getElementById(`side-time-badge`);
+      const masterDisp = document.getElementById(`master-time-display`);
+      const timeline = document.getElementById(`master-timeline`);
+
+      const fTime = (front && front.readyState >= 1) ? front.currentTime : 0;
+      const sTime = (side && side.readyState >= 1) ? side.currentTime : 0;
+      if (frontBadge) frontBadge.textContent = `${fTime.toFixed(2)} s`;
+      if (sideBadge) sideBadge.textContent = `${sTime.toFixed(2)} s`;
+
+      const m = getMasterElement();
+      if (m.el) {
+        const cur = m.el.currentTime || 0;
+        const dur = m.el.duration || 0;
+        if (masterDisp) masterDisp.textContent = `${cur.toFixed(2)} / ${dur.toFixed(2)} s`;
+        if (timeline) timeline.value = cur;
+      }
+    }
+
+    function syncVideosToMasterTime(masterTime) {
+      const front = document.getElementById(`video-front`);
+      const side = document.getElementById(`video-side`);
+      const rangeBadge = document.getElementById(`side-range-badge`);
+      const m = getMasterElement();
+      if (!m.el) return;
+
+      if (m.isFrontMaster) {
+        const targetFront = clamp(masterTime, 0, front.duration || 0);
+        if (Math.abs(front.currentTime - targetFront) > 0.005) {
+          front.currentTime = targetFront;
+        }
+        if (side && side.readyState >= 1) {
+          const rawSide = targetFront + appState.syncOffset;
+          const outOfRange = rawSide < 0 || rawSide > (side.duration || 0);
+          if (rangeBadge) rangeBadge.classList.toggle(`is-visible`, outOfRange);
+          const clampedSide = clamp(rawSide, 0, side.duration || 0);
+          if (Math.abs(side.currentTime - clampedSide) > 0.005) {
+            side.currentTime = clampedSide;
+          }
+        }
+      } else {
+        const targetSide = clamp(masterTime, 0, side.duration || 0);
+        if (Math.abs(side.currentTime - targetSide) > 0.005) {
+          side.currentTime = targetSide;
+        }
+        if (rangeBadge) rangeBadge.classList.remove(`is-visible`);
+      }
+      updateTimeBadges();
+    }
+
+    function togglePlayPause() {
+      if (isPlaying) {
+        pausePlayback();
+      } else {
+        startPlayback();
+      }
+    }
+
+    function startPlayback() {
+      const front = document.getElementById(`video-front`);
+      const side = document.getElementById(`video-side`);
+      const m = getMasterElement();
+      if (!m.el) return;
+
+      if (m.el.currentTime >= (m.el.duration || 0) - 0.02) {
+        syncVideosToMasterTime(0);
+      }
+
+      isPlaying = true;
+      updatePlayPauseButton(true);
+
+      if (front && front.readyState >= 1) {
+        front.play().catch(function () {});
+      }
+      if (side && side.readyState >= 1) {
+        const rawSide = (front && front.readyState >= 1 ? front.currentTime : 0) + appState.syncOffset;
+        if (!m.isFrontMaster || (rawSide >= 0 && rawSide <= (side.duration || 0))) {
+          side.play().catch(function () {});
+        }
+      }
+
+      cancelAnimationFrame(playbackRafId);
+      function tickSync() {
+        if (!isPlaying) return;
+        const master = getMasterElement();
+        if (!master.el || master.el.ended) {
+          pausePlayback();
+          return;
+        }
+        if (master.isFrontMaster && side && side.readyState >= 1) {
+          const rawSide = front.currentTime + appState.syncOffset;
+          const rangeBadge = document.getElementById(`side-range-badge`);
+          const outOfRange = rawSide < 0 || rawSide > (side.duration || 0);
+          if (rangeBadge) rangeBadge.classList.toggle(`is-visible`, outOfRange);
+          if (outOfRange) {
+            if (!side.paused) side.pause();
+            side.currentTime = clamp(rawSide, 0, side.duration || 0);
+          } else {
+            if (side.paused) side.play().catch(function () {});
+            if (Math.abs(side.currentTime - rawSide) > 0.06) {
+              side.currentTime = rawSide;
+            }
+          }
+        }
+        updateTimeBadges();
+        playbackRafId = requestAnimationFrame(tickSync);
+      }
+      playbackRafId = requestAnimationFrame(tickSync);
+    }
+
+    function pausePlayback() {
+      isPlaying = false;
+      cancelAnimationFrame(playbackRafId);
+      const front = document.getElementById(`video-front`);
+      const side = document.getElementById(`video-side`);
+      if (front && !front.paused) front.pause();
+      if (side && !side.paused) side.pause();
+      updatePlayPauseButton(false);
+      updateTimeBadges();
+    }
+
+    function updatePlayPauseButton(playing) {
+      const label = document.getElementById(`play-pause-label`);
+      if (label) label.textContent = playing ? `Pauzeren` : `Afspelen`;
+    }
+
+    function scrubMasterFromSlider(val) {
+      pausePlayback();
+      syncVideosToMasterTime(parseFloat(val));
+    }
+
+    function stepMasterFrame(direction) {
+      pausePlayback();
+      const step = 1 / (appState.fps || 30);
+      const nextTime = getMasterVideoTime() + direction * step;
+      syncVideosToMasterTime(nextTime);
+    }
+
+    function setPlaybackSpeed(rateStr) {
+      const rate = parseFloat(rateStr) || 0.5;
+      const front = document.getElementById(`video-front`);
+      const side = document.getElementById(`video-side`);
+      if (front) front.playbackRate = rate;
+      if (side) side.playbackRate = rate;
+    }
+
+    function setVideoFps(fpsStr) {
+      appState.fps = parseInt(fpsStr, 10) || 30;
+      applySyncOffsetToDOM();
+      persistState();
+    }
+
+    function applySyncOffsetToDOM() {
+      const slider = document.getElementById(`sync-offset-slider`);
+      const readout = document.getElementById(`sync-offset-readout`);
+      const fpsSel = document.getElementById(`sync-fps-select`);
+      if (slider) slider.value = appState.syncOffset.toFixed(3);
+      if (fpsSel) fpsSel.value = String(appState.fps);
+      if (readout) {
+        const sign = appState.syncOffset >= 0 ? `+` : ``;
+        const frames = Math.round(appState.syncOffset * (appState.fps || 30));
+        const frameSign = frames >= 0 ? `+` : ``;
+        readout.textContent = `${sign}${appState.syncOffset.toFixed(2)} s (${frameSign}${frames} frames)`;
+      }
+    }
+
+    function setSyncOffsetFromSlider(val) {
+      pausePlayback();
+      appState.syncOffset = clamp(parseFloat(val) || 0, -10, 10);
+      applySyncOffsetToDOM();
+      syncVideosToMasterTime(getMasterVideoTime());
+      persistState();
+    }
+
+    function nudgeSyncFrame(direction) {
+      pausePlayback();
+      const step = 1 / (appState.fps || 30);
+      appState.syncOffset = clamp(appState.syncOffset + direction * step, -10, 10);
+      applySyncOffsetToDOM();
+      syncVideosToMasterTime(getMasterVideoTime());
+      persistState();
+    }
+
+    function resetSyncOffset() {
+      pausePlayback();
+      appState.syncOffset = 0;
+      applySyncOffsetToDOM();
+      syncVideosToMasterTime(getMasterVideoTime());
+      persistState();
+    }
+
+    /* =====================================================================
+       CAPTURE KEY MOMENTS (NO PAGE SCROLL)
+       ===================================================================== */
+    function captureVideoFrame(videoEl) {
+      if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth) return null;
+      const maxW = 1200;
+      const scale = Math.min(1, maxW / videoEl.videoWidth);
+      const w = Math.round(videoEl.videoWidth * scale);
+      const h = Math.round(videoEl.videoHeight * scale);
+      const offscreen = document.createElement(`canvas`);
+      offscreen.width = w;
+      offscreen.height = h;
+      const ctx = offscreen.getContext(`2d`);
+      if (!ctx) return null;
+      ctx.drawImage(videoEl, 0, 0, w, h);
+      return offscreen.toDataURL(`image/jpeg`, 0.9);
+    }
+
+    function captureKeyMoment(kmId) {
+      pausePlayback();
+      const front = document.getElementById(`video-front`);
+      const side = document.getElementById(`video-side`);
+      const feedbackEl = document.getElementById(`dock-feedback`);
+
+      const frontFrame = captureVideoFrame(front);
+      const sideFrame = captureVideoFrame(side);
+
+      if (!frontFrame && !sideFrame) {
+        if (feedbackEl) {
+          feedbackEl.textContent = `Upload eerst ten minste één video (voor- of zijaanzicht) om KM ${kmId} vast te leggen.`;
+        }
+        return;
+      }
+
+      if (frontFrame) {
+        mediaStore.kmFrames[kmId].front = frontFrame;
+        appState.capturedTimes[kmId].front = Number(front.currentTime.toFixed(2));
+      }
+      if (sideFrame) {
+        mediaStore.kmFrames[kmId].side = sideFrame;
+        appState.capturedTimes[kmId].side = Number(side.currentTime.toFixed(2));
+      }
+
+      if (feedbackEl) {
+        const parts = [];
+        if (frontFrame) parts.push(`voorzijde (${appState.capturedTimes[kmId].front.toFixed(2)} s)`);
+        if (sideFrame) parts.push(`zijzijde (${appState.capturedTimes[kmId].side.toFixed(2)} s)`);
+        feedbackEl.textContent = `KM ${kmId} vastgelegd: ${parts.join(` en `)}.`;
+      }
+
+      updateCaptureButtonBadges();
+      renderKMImageSlots(kmId);
+      updateSummaryAndReport();
+      persistState();
+    }
+
+    function updateCaptureButtonBadges() {
+      [1, 2, 3, 4].forEach(function (k) {
+        const btn = document.getElementById(`cap-btn-${k}`);
+        const sub = document.getElementById(`cap-sub-${k}`);
+        const def = KM_DEFINITIONS[k - 1];
+        const hasAny = Boolean(mediaStore.kmFrames[k].front || mediaStore.kmFrames[k].side);
+        if (btn) btn.classList.toggle(`is-captured`, hasAny);
+        if (sub) {
+          if (hasAny) {
+            const fTxt = mediaStore.kmFrames[k].front ? `V:✓` : `V:—`;
+            const sTxt = mediaStore.kmFrames[k].side ? `Z:✓` : `Z:—`;
+            sub.textContent = `${def.shortName} · Vastgelegd (${fTxt} / ${sTxt})`;
+          } else {
+            sub.textContent = def.shortName;
+          }
+        }
+      });
+    }
+
+    /* =====================================================================
+       SECTION 4: RENDER 4 KEY MOMENTS
+       ===================================================================== */
+    function renderAllKeyMoments() {
+      const container = document.getElementById(`km-cards-container`);
+      if (!container) return;
+
+      const cat = appState.profile.category;
+      let html = ``;
+
+      KM_DEFINITIONS.forEach(function (def) {
+        const score = appState.kmScores[def.id];
+        const scoreAttr = score !== null && score !== undefined ? `data-score="${score}"` : ``;
+        const errors = def.errorsByAge[cat] || [];
+        const customList = appState.customErrors[def.id] || [];
+
+        const kpHtml = def.kijkpunten.map(function (item) {
+          return `
+            <li class="kp-item">
+              <span class="kp-badge">KP ${item.kp}</span>
+              <div>
+                <strong>${escapeHtml(item.title)}</strong>
+                <div style="font-size:0.875rem; color:var(--on-surface-variant);">${escapeHtml(item.desc)}</div>
+              </div>
+            </li>
+          `;
+        }).join(``);
+
+        const errHtml = errors.map(function (err) {
+          const isChecked = Boolean(appState.checkedErrors[err.id]);
+          return `
+            <label class="err-check-row ${isChecked ? `is-checked` : ``}">
+              <input type="checkbox" ${isChecked ? `checked` : ``} onchange="toggleError('${err.id}', this.checked)">
+              <span class="kp-badge is-linked">KP ${err.kp}</span>
+              <span class="err-text-wrap">
+                <span>${escapeHtml(err.text)}</span>
+                ${err.highRisk ? `<span class="kicker" style="color:var(--error); font-size:0.7rem;">Verhoogde kniebelasting / VKB-risicofactor</span>` : ``}
+              </span>
+            </label>
+          `;
+        }).join(``);
+
+        const customErrHtml = customList.map(function (ce) {
+          const isChecked = Boolean(appState.checkedErrors[ce.id]);
+          return `
+            <div class="err-check-row ${isChecked ? `is-checked` : ``}">
+              <input type="checkbox" id="chk-${ce.id}" ${isChecked ? `checked` : ``} onchange="toggleError('${ce.id}', this.checked)">
+              <span class="kp-badge is-linked">KP ${ce.kp}</span>
+              <label class="err-text-wrap" for="chk-${ce.id}" style="cursor:pointer;">
+                <span>${escapeHtml(ce.text)}</span>
+                <span class="kicker" style="font-size:0.7rem;">Eigen observatie</span>
+              </label>
+              <button type="button" class="err-remove-btn" onclick="removeCustomError(${def.id}, '${ce.id}')" aria-label="Eigen fout verwijderen">
+                <i data-lucide="trash-2" aria-hidden="true"></i>
+              </button>
+            </div>
+          `;
+        }).join(``);
+
+        html += `
+          <article class="km-card" id="km-card-${def.id}" ${scoreAttr}>
+            <div class="km-header">
+              <div>
+                <span class="kicker">${escapeHtml(def.code)} · ${escapeHtml(def.shortName)}</span>
+                <h3 class="section-heading" style="margin-top:2px;">${escapeHtml(def.title)}</h3>
+                <div class="km-freeze-note">
+                  <strong>Moment van stilzetten:</strong> ${escapeHtml(def.freezeInstruction)}
+                </div>
+              </div>
+              <span class="chip" id="km-score-chip-${def.id}" data-status="${score === 2 ? `ok` : score === 1 ? `warn` : score === 0 ? `alert` : `neutral`}">
+                ${score === null || score === undefined ? `Nog niet gescoord` : `${score} / 2 punten`}
+              </span>
+            </div>
+
+            <!-- 4 beelden naast elkaar van links naar rechts -->
+            <div class="km-images-row">
+              <!-- 1. Key moment voorzijde -->
+              <div class="img-slot">
+                <div class="img-slot-head">
+                  <span class="img-slot-label">1. Key moment voorzijde</span>
+                </div>
+                <div class="img-frame" id="slot-km-front-${def.id}">
+                  <span class="img-empty-txt">Nog niet vastgelegd</span>
+                </div>
+                <div class="img-slot-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="openZoomModal(${def.id}, 'front')">
+                    <i data-lucide="zoom-in" aria-hidden="true"></i>
+                    <span>Zoom voorzijde</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 2. Key moment zijzijde -->
+              <div class="img-slot">
+                <div class="img-slot-head">
+                  <span class="img-slot-label">2. Key moment zijzijde</span>
+                </div>
+                <div class="img-frame" id="slot-km-side-${def.id}">
+                  <span class="img-empty-txt">Nog niet vastgelegd</span>
+                </div>
+                <div class="img-slot-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="openZoomModal(${def.id}, 'side')">
+                    <i data-lucide="zoom-in" aria-hidden="true"></i>
+                    <span>Zoom zijzijde</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 3. Referentiebeeld voorzijde -->
+              <div class="img-slot">
+                <div class="img-slot-head">
+                  <span class="img-slot-label">3. Referentiebeeld voorzijde</span>
+                </div>
+                <div class="img-frame" id="slot-ref-front-${def.id}">
+                  <span class="img-empty-txt">Optioneel referentiebeeld</span>
+                </div>
+                <div class="img-slot-actions">
+                  <label class="btn btn-ghost btn-sm" style="flex:1; cursor:pointer;" for="ref-up-front-${def.id}">
+                    <i data-lucide="upload" aria-hidden="true"></i>
+                    <span>Upload</span>
+                  </label>
+                  <input type="file" id="ref-up-front-${def.id}" class="sr-file-input" accept="image/*" onchange="handleRefImageUpload(${def.id}, 'front', this)">
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="clearRefImage(${def.id}, 'front')" aria-label="Referentie voorzijde wissen">
+                    <i data-lucide="x" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 4. Referentiebeeld zijzijde -->
+              <div class="img-slot">
+                <div class="img-slot-head">
+                  <span class="img-slot-label">4. Referentiebeeld zijzijde</span>
+                </div>
+                <div class="img-frame" id="slot-ref-side-${def.id}">
+                  <span class="img-empty-txt">Optioneel referentiebeeld</span>
+                </div>
+                <div class="img-slot-actions">
+                  <label class="btn btn-ghost btn-sm" style="flex:1; cursor:pointer;" for="ref-up-side-${def.id}">
+                    <i data-lucide="upload" aria-hidden="true"></i>
+                    <span>Upload</span>
+                  </label>
+                  <input type="file" id="ref-up-side-${def.id}" class="sr-file-input" accept="image/*" onchange="handleRefImageUpload(${def.id}, 'side', this)">
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="clearRefImage(${def.id}, 'side')" aria-label="Referentie zijzijde wissen">
+                    <i data-lucide="x" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kijkpunten links & Fouten rechts -->
+            <div class="km-analysis-grid">
+              <div class="obs-box">
+                <span class="kicker">Kijkpunten (wat te zien moet zijn)</span>
+                <ul class="kp-list">${kpHtml}</ul>
+              </div>
+
+              <div class="obs-box">
+                <span class="kicker">Veelvoorkomende literatuur-fouten (${escapeHtml(cat)}) — 1-op-1 gekoppeld</span>
+                <div class="err-list">
+                  ${errHtml}
+                  ${customErrHtml}
+                </div>
+                <div class="err-custom-row">
+                  <div class="field-group" style="width:92px;">
+                    <label class="field-label" for="custom-kp-${def.id}">Kijkpunt</label>
+                    <select id="custom-kp-${def.id}" class="field-select" style="min-height:40px; padding-left:8px; padding-right:24px;">
+                      <option value="1">KP 1</option>
+                      <option value="2">KP 2</option>
+                      <option value="3">KP 3</option>
+                    </select>
+                  </div>
+                  <div class="field-group" style="flex:1;">
+                    <label class="field-label" for="custom-err-input-${def.id}">Eigen fout toevoegen</label>
+                    <input type="text" id="custom-err-input-${def.id}" class="field-input" style="min-height:40px;" placeholder="Beschrijf eigen geobserveerde fout...">
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" style="min-height:40px;" onclick="addCustomError(${def.id})">
+                    <i data-lucide="plus" aria-hidden="true"></i>
+                    <span>Toevoegen</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scoreselectie 0 - 1 - 2 -->
+            <div class="score-bar">
+              <div>
+                <span class="kicker">Scoreselectie Key Moment ${def.id}</span>
+                <div style="font-size:0.875rem; color:var(--on-surface-variant);">Beoordeel uitvoering op basis van kijkpunten en fouten</div>
+              </div>
+              <div class="score-options" role="group" aria-label="Score KM ${def.id}">
+                <button type="button" class="score-btn ${score === 0 ? `is-selected` : ``}" data-val="0" onclick="setKMScore(${def.id}, 0)">0 pt — Onvoldoende</button>
+                <button type="button" class="score-btn ${score === 1 ? `is-selected` : ``}" data-val="1" onclick="setKMScore(${def.id}, 1)">1 pt — Aandachtspunt</button>
+                <button type="button" class="score-btn ${score === 2 ? `is-selected` : ``}" data-val="2" onclick="setKMScore(${def.id}, 2)">2 pt — Optimaal</button>
+              </div>
+            </div>
+          </article>
+        `;
+      });
+
+      container.innerHTML = html;
+      if (window.lucide) {
+        try { window.lucide.createIcons(); } catch (e) {}
+      }
+
+      [1, 2, 3, 4].forEach(function (k) {
+        renderKMImageSlots(k);
+      });
+    }
+
+    function renderKMImageSlots(kmId) {
+      renderAnnotatedSlot(`slot-km-front-${kmId}`, mediaStore.kmFrames[kmId].front, appState.drawings[kmId].front, `Nog niet vastgelegd`);
+      renderAnnotatedSlot(`slot-km-side-${kmId}`, mediaStore.kmFrames[kmId].side, appState.drawings[kmId].side, `Nog niet vastgelegd`);
+      renderRefSlot(`slot-ref-front-${kmId}`, mediaStore.refImages[kmId].front, `Optioneel referentiebeeld`);
+      renderRefSlot(`slot-ref-side-${kmId}`, mediaStore.refImages[kmId].side, `Optioneel referentiebeeld`);
+    }
+
+    async function renderAnnotatedSlot(containerId, imgSrc, shapes, emptyText) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      if (!imgSrc && (!shapes || shapes.length === 0)) {
+        box.classList.remove(`has-img`);
+        box.innerHTML = `<span class="img-empty-txt">${escapeHtml(emptyText)}</span>`;
+        return;
+      }
+      box.classList.add(`has-img`);
+      box.innerHTML = ``;
+      const canvas = document.createElement(`canvas`);
+      canvas.className = `thumb-canvas`;
+      canvas.width = 480;
+      canvas.height = 360;
+      box.appendChild(canvas);
+      await drawCompositeOnCanvas(canvas, imgSrc, shapes, null);
+    }
+
+    function renderRefSlot(containerId, imgSrc, emptyText) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      if (!imgSrc) {
+        box.classList.remove(`has-img`);
+        box.innerHTML = `<span class="img-empty-txt">${escapeHtml(emptyText)}</span>`;
+        return;
+      }
+      box.classList.add(`has-img`);
+      box.innerHTML = `<img class="ref-img" src="${imgSrc}" alt="Referentiebeeld">`;
+    }
+
+    function handleRefImageUpload(kmId, side, inputEl) {
+      if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
+      const file = inputEl.files[0];
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        mediaStore.refImages[kmId][side] = evt.target.result;
+        renderKMImageSlots(kmId);
+        if (activeModal.open && activeModal.kmId === kmId && activeModal.side === side) {
+          refreshModalRefImage();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearRefImage(kmId, side) {
+      mediaStore.refImages[kmId][side] = null;
+      const inp = document.getElementById(`ref-up-${side}-${kmId}`);
+      if (inp) inp.value = ``;
+      renderKMImageSlots(kmId);
+    }
+
+    function toggleError(errId, checked) {
+      appState.checkedErrors[errId] = checked;
+      renderAllKeyMoments();
+      updateSummaryAndReport();
+      persistState();
+    }
+
+    function addCustomError(kmId) {
+      const inputEl = document.getElementById(`custom-err-input-${kmId}`);
+      const kpEl = document.getElementById(`custom-kp-${kmId}`);
+      if (!inputEl) return;
+      const text = inputEl.value.trim();
+      if (!text) return;
+      const kp = kpEl ? parseInt(kpEl.value, 10) : 1;
+      const id = `custom_${kmId}_${Date.now()}`;
+      appState.customErrors[kmId].push({ id: id, kp: kp, text: text, highRisk: false });
+      appState.checkedErrors[id] = true;
+      inputEl.value = ``;
+      renderAllKeyMoments();
+      updateSummaryAndReport();
+      persistState();
+    }
+
+    function removeCustomError(kmId, errId) {
+      appState.customErrors[kmId] = (appState.customErrors[kmId] || []).filter(function (item) {
+        return item.id !== errId;
+      });
+      delete appState.checkedErrors[errId];
+      renderAllKeyMoments();
+      updateSummaryAndReport();
+      persistState();
+    }
+
+    function setKMScore(kmId, scoreVal) {
+      appState.kmScores[kmId] = scoreVal;
+      renderAllKeyMoments();
+      updateSummaryAndReport();
+      persistState();
+    }
+
+    /* =====================================================================
+       SPLIT ZOOM & DRAWING MODAL (with Select/Move, Freehand, Circle, Arrow, Eraser)
+       ===================================================================== */
+    function openZoomModal(kmId, side) {
+      activeModal = { open: true, kmId: kmId, side: side };
+      selectedShapeId = null;
+      dragContext = null;
+
+      const modal = document.getElementById(`zoom-modal`);
+      const titleEl = document.getElementById(`zoom-modal-title`);
+      const kickerEl = document.getElementById(`zoom-modal-kicker`);
+      const leftLabel = document.getElementById(`modal-left-label`);
+      const rightLabel = document.getElementById(`modal-right-label`);
+
+      const sideLabel = side === `front` ? `Voorzijde` : `Zijzijde`;
+      if (titleEl) titleEl.textContent = `Zoom ${sideLabel} — Key Moment ${kmId}`;
+      if (kickerEl) kickerEl.textContent = KM_DEFINITIONS[kmId - 1].shortName;
+      if (leftLabel) leftLabel.textContent = `Key moment ${sideLabel.toLowerCase()} (tekenbaar)`;
+      if (rightLabel) rightLabel.textContent = `Referentiebeeld ${sideLabel.toLowerCase()}`;
+
+      refreshModalRefImage();
+      if (modal) modal.classList.add(`is-open`);
+      renderModalCanvas();
+    }
+
+    function closeZoomModal() {
+      activeModal.open = false;
+      selectedShapeId = null;
+      dragContext = null;
+      const modal = document.getElementById(`zoom-modal`);
+      if (modal) modal.classList.remove(`is-open`);
+      renderKMImageSlots(activeModal.kmId);
+      updateSummaryAndReport();
+      persistState();
+    }
+
+    function refreshModalRefImage() {
+      const refSrc = mediaStore.refImages[activeModal.kmId][activeModal.side];
+      const imgEl = document.getElementById(`modal-ref-img`);
+      const emptyEl = document.getElementById(`modal-ref-empty`);
+      const wrapEl = document.getElementById(`modal-ref-wrap`);
+      if (!imgEl || !emptyEl || !wrapEl) return;
+      if (refSrc) {
+        imgEl.src = refSrc;
+        imgEl.style.display = `block`;
+        emptyEl.style.display = `none`;
+        wrapEl.classList.add(`has-img`);
+      } else {
+        imgEl.style.display = `none`;
+        emptyEl.style.display = `block`;
+        wrapEl.classList.remove(`has-img`);
+      }
+    }
+
+    function handleModalRefUpload(inputEl) {
+      if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
+      const file = inputEl.files[0];
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        mediaStore.refImages[activeModal.kmId][activeModal.side] = evt.target.result;
+        refreshModalRefImage();
+        renderKMImageSlots(activeModal.kmId);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setDrawTool(tool) {
+      drawTool = tool;
+      if (tool !== `select`) selectedShapeId = null;
+      document.querySelectorAll(`.tool-btn[data-tool]`).forEach(function (btn) {
+        btn.classList.toggle(`is-active`, btn.dataset.tool === tool);
+      });
+      const hint = document.getElementById(`modal-tool-hint`);
+      const hints = {
+        select: `Klik op een lijn, cirkel of pijl en sleep om te verplaatsen`,
+        free: `Klik en sleep om vrij te tekenen`,
+        circle: `Klik en sleep voor een cirkel of ellips`,
+        arrow: `Klik op het beginpunt en sleep naar de pijlpunt`,
+        eraser: `Klik of sleep over een vorm om deze te wissen`
+      };
+      if (hint) hint.textContent = hints[tool] || ``;
+      renderModalCanvas();
+    }
+
+    function setDrawColor(colorKey) {
+      drawColorKey = colorKey;
+      document.querySelectorAll(`.color-swatch[data-color]`).forEach(function (btn) {
+        btn.classList.toggle(`is-active`, btn.dataset.color === colorKey);
+      });
+    }
+
+    function undoDrawing() {
+      const list = appState.drawings[activeModal.kmId][activeModal.side];
+      if (list && list.length > 0) {
+        list.pop();
+        selectedShapeId = null;
+        renderModalCanvas();
+        renderKMImageSlots(activeModal.kmId);
+        updateSummaryAndReport();
+        persistState();
+      }
+    }
+
+    function clearDrawingsInModal() {
+      appState.drawings[activeModal.kmId][activeModal.side] = [];
+      selectedShapeId = null;
+      renderModalCanvas();
+      renderKMImageSlots(activeModal.kmId);
+      updateSummaryAndReport();
+      persistState();
+    }
+
+    async function drawCompositeOnCanvas(canvas, imgSrc, shapes, activeSelectId) {
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = getCssColor(`--video-stage`);
+      ctx.fillRect(0, 0, w, h);
+
+      if (imgSrc) {
+        const img = await getImageObject(imgSrc);
+        if (img) {
+          const ratio = Math.min(w / img.width, h / img.height);
+          const dw = img.width * ratio;
+          const dh = img.height * ratio;
+          const dx = (w - dw) / 2;
+          const dy = (h - dh) / 2;
+          ctx.drawImage(img, dx, dy, dw, dh);
+        }
+      } else {
+        ctx.fillStyle = getCssColor(`--on-video-muted`);
+        ctx.font = `600 18px Figtree, sans-serif`;
+        ctx.textAlign = `center`;
+        ctx.fillText(`Geen beeld vastgelegd — u kunt wel al tekenen`, w / 2, h / 2);
+        ctx.textAlign = `left`;
+      }
+
+      (shapes || []).forEach(function (s) {
+        drawSingleShape(ctx, s, w, h, s.id === activeSelectId);
+      });
+    }
+
+    function drawSingleShape(ctx, shape, w, h, isSelected) {
+      ctx.save();
+      const strokeColor = getDrawColorHex(shape.color || `red`);
+      ctx.strokeStyle = strokeColor;
+      ctx.fillStyle = strokeColor;
+      ctx.lineWidth = Math.max(2.5, w * 0.0055);
+      ctx.lineCap = `round`;
+      ctx.lineJoin = `round`;
+
+      if (shape.type === `free` && shape.points && shape.points.length > 0) {
+        ctx.beginPath();
+        ctx.moveTo(shape.points[0].x * w, shape.points[0].y * h);
+        for (let i = 1; i < shape.points.length; i++) {
+          ctx.lineTo(shape.points[i].x * w, shape.points[i].y * h);
+        }
+        ctx.stroke();
+      } else if (shape.type === `circle`) {
+        const cx = ((shape.x1 + shape.x2) / 2) * w;
+        const cy = ((shape.y1 + shape.y2) / 2) * h;
+        const rx = Math.max(4, (Math.abs(shape.x2 - shape.x1) / 2) * w);
+        const ry = Math.max(4, (Math.abs(shape.y2 - shape.y1) / 2) * h);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (shape.type === `arrow`) {
+        const x1 = shape.x1 * w;
+        const y1 = shape.y1 * h;
+        const x2 = shape.x2 * w;
+        const y2 = shape.y2 * h;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const headLen = Math.max(12, w * 0.025);
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      if (isSelected) {
+        const b = getShapeBounds(shape);
+        const pad = 8;
+        ctx.strokeStyle = getCssColor(`--draw-white`);
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(b.minX * w - pad, b.minY * h - pad, (b.maxX - b.minX) * w + pad * 2, (b.maxY - b.minY) * h + pad * 2);
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+
+    function getShapeBounds(shape) {
+      if (shape.type === `free` && shape.points && shape.points.length) {
+        let minX = 1, minY = 1, maxX = 0, maxY = 0;
+        shape.points.forEach(function (p) {
+          if (p.x < minX) minX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.x > maxX) maxX = p.x;
+          if (p.y > maxY) maxY = p.y;
+        });
+        return { minX: minX, minY: minY, maxX: maxX, maxY: maxY };
+      }
+      return {
+        minX: Math.min(shape.x1, shape.x2),
+        minY: Math.min(shape.y1, shape.y2),
+        maxX: Math.max(shape.x1, shape.x2),
+        maxY: Math.max(shape.y1, shape.y2)
+      };
+    }
+
+    function distToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+      const t = clamp(((px - x1) * dx + (py - y1) * dy) / lenSq, 0, 1);
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    function hitTestShape(shape, nx, ny) {
+      const tol = 0.032;
+      if (shape.type === `free` && shape.points && shape.points.length > 0) {
+        if (shape.points.length === 1) {
+          return Math.hypot(nx - shape.points[0].x, ny - shape.points[0].y) < tol;
+        }
+        for (let i = 1; i < shape.points.length; i++) {
+          const p0 = shape.points[i - 1];
+          const p1 = shape.points[i];
+          if (distToSegment(nx, ny, p0.x, p0.y, p1.x, p1.y) < tol) return true;
+        }
+        return false;
+      }
+      if (shape.type === `arrow`) {
+        return distToSegment(nx, ny, shape.x1, shape.y1, shape.x2, shape.y2) < tol;
+      }
+      if (shape.type === `circle`) {
+        const cx = (shape.x1 + shape.x2) / 2;
+        const cy = (shape.y1 + shape.y2) / 2;
+        const rx = Math.max(0.02, Math.abs(shape.x2 - shape.x1) / 2);
+        const ry = Math.max(0.02, Math.abs(shape.y2 - shape.y1) / 2);
+        const normDist = Math.hypot((nx - cx) / rx, (ny - cy) / ry);
+        return normDist <= 1.25;
+      }
+      return false;
+    }
+
+    function findTopShapeAt(shapes, nx, ny) {
+      for (let i = shapes.length - 1; i >= 0; i--) {
+        if (hitTestShape(shapes[i], nx, ny)) return shapes[i];
+      }
+      return null;
+    }
+
+    function translateShape(shape, dx, dy) {
+      if (shape.type === `free` && shape.points) {
+        shape.points.forEach(function (p) {
+          p.x += dx;
+          p.y += dy;
+        });
+      } else {
+        shape.x1 += dx;
+        shape.y1 += dy;
+        shape.x2 += dx;
+        shape.y2 += dy;
+      }
+    }
+
+    function getNormalizedCoords(canvas, evt) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: clamp((evt.clientX - rect.left) / rect.width, 0, 1),
+        y: clamp((evt.clientY - rect.top) / rect.height, 0, 1)
+      };
+    }
+
+    function renderModalCanvas() {
+      if (!activeModal.open) return;
+      const canvas = document.getElementById(`modal-draw-canvas`);
+      if (!canvas) return;
+      const imgSrc = mediaStore.kmFrames[activeModal.kmId][activeModal.side];
+      const shapes = appState.drawings[activeModal.kmId][activeModal.side];
+      drawCompositeOnCanvas(canvas, imgSrc, shapes, drawTool === `select` ? selectedShapeId : null);
+    }
+
+    function setupCanvasPointerEvents() {
+      const canvas = document.getElementById(`modal-draw-canvas`);
+      if (!canvas) return;
+
+      canvas.addEventListener(`pointerdown`, function (evt) {
+        if (!activeModal.open) return;
+        canvas.setPointerCapture(evt.pointerId);
+        const pt = getNormalizedCoords(canvas, evt);
+        const shapes = appState.drawings[activeModal.kmId][activeModal.side];
+
+        if (drawTool === `select`) {
+          const hit = findTopShapeAt(shapes, pt.x, pt.y);
+          selectedShapeId = hit ? hit.id : null;
+          if (hit) {
+            dragContext = { mode: `move`, shape: hit, lastX: pt.x, lastY: pt.y };
+          } else {
+            dragContext = null;
+          }
+          renderModalCanvas();
+          return;
+        }
+
+        if (drawTool === `eraser`) {
+          dragContext = { mode: `erase` };
+          const hit = findTopShapeAt(shapes, pt.x, pt.y);
+          if (hit) {
+            appState.drawings[activeModal.kmId][activeModal.side] = shapes.filter(function (s) { return s.id !== hit.id; });
+            renderModalCanvas();
+          }
+          return;
+        }
+
+        const newId = `shp_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+        let newShape = null;
+        if (drawTool === `free`) {
+          newShape = { id: newId, type: `free`, color: drawColorKey, points: [{ x: pt.x, y: pt.y }] };
+        } else if (drawTool === `circle` || drawTool === `arrow`) {
+          newShape = { id: newId, type: drawTool, color: drawColorKey, x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y };
+        }
+        if (newShape) {
+          shapes.push(newShape);
+          dragContext = { mode: `create`, shape: newShape };
+          renderModalCanvas();
+        }
+      });
+
+      canvas.addEventListener(`pointermove`, function (evt) {
+        if (!activeModal.open || !dragContext) return;
+        const pt = getNormalizedCoords(canvas, evt);
+        const shapes = appState.drawings[activeModal.kmId][activeModal.side];
+
+        if (dragContext.mode === `move` && dragContext.shape) {
+          const dx = pt.x - dragContext.lastX;
+          const dy = pt.y - dragContext.lastY;
+          translateShape(dragContext.shape, dx, dy);
+          dragContext.lastX = pt.x;
+          dragContext.lastY = pt.y;
+          renderModalCanvas();
+        } else if (dragContext.mode === `erase`) {
+          const hit = findTopShapeAt(shapes, pt.x, pt.y);
+          if (hit) {
+            appState.drawings[activeModal.kmId][activeModal.side] = shapes.filter(function (s) { return s.id !== hit.id; });
+            renderModalCanvas();
+          }
+        } else if (dragContext.mode === `create` && dragContext.shape) {
+          if (dragContext.shape.type === `free`) {
+            dragContext.shape.points.push({ x: pt.x, y: pt.y });
+          } else {
+            dragContext.shape.x2 = pt.x;
+            dragContext.shape.y2 = pt.y;
+          }
+          renderModalCanvas();
+        }
+      });
+
+      canvas.addEventListener(`pointerup`, function () {
+        if (!dragContext) return;
+        dragContext = null;
+        renderKMImageSlots(activeModal.kmId);
+        updateSummaryAndReport();
+        persistState();
+      });
+    }
+
+    /* =====================================================================
+       SECTION 2 & 5: EVALUATION MODEL & 1-PAGE REPORT RENDERING
+       ===================================================================== */
+    function computeEvaluation() {
+      const cat = appState.profile.category;
+      let scoredCount = 0;
+      let totalScore = 0;
+      let capturedCount = 0;
+      let highRiskCount = 0;
+
+      [1, 2, 3, 4].forEach(function (k) {
+        if (appState.kmScores[k] !== null && appState.kmScores[k] !== undefined) {
+          scoredCount++;
+          totalScore += appState.kmScores[k];
+        }
+        if (mediaStore.kmFrames[k].front || mediaStore.kmFrames[k].side) {
+          capturedCount++;
+        }
+        const errs = KM_DEFINITIONS[k - 1].errorsByAge[cat] || [];
+        errs.forEach(function (e) {
+          if (appState.checkedErrors[e.id] && e.highRisk) {
+            highRiskCount++;
+          }
+        });
+      });
+
+      let riskLabel = `Nog onbepaald`;
+      let riskStatus = `info`;
+      let perfLabel = `Nog onbepaald`;
+      let perfStatus = `info`;
+
+      if (scoredCount > 0) {
+        const projected = Math.round((totalScore / scoredCount) * 4);
+        if (cat === `U10`) {
+          if (projected >= 6 && highRiskCount <= 1) {
+            riskLabel = `Laag`; riskStatus = `ok`;
+          } else if (projected >= 4 && highRiskCount <= 2) {
+            riskLabel = `Gemiddeld`; riskStatus = `warn`;
+          } else {
+            riskLabel = `Verhoogd`; riskStatus = `alert`;
+          }
+          if (projected >= 6) {
+            perfLabel = `Optimaal`; perfStatus = `ok`;
+          } else {
+            perfLabel = `Aandachtspunt`; perfStatus = `warn`;
+          }
+        } else {
+          /* U15 & U18 stricter on ACL high-risk biomechanics (valgus, lateral trunk lean, stiff knee) */
+          if (projected >= 7 && highRiskCount === 0) {
+            riskLabel = `Laag`; riskStatus = `ok`;
+          } else if (projected >= 5 && highRiskCount <= 1) {
+            riskLabel = `Gemiddeld`; riskStatus = `warn`;
+          } else {
+            riskLabel = `Verhoogd`; riskStatus = `alert`;
+          }
+          if (projected >= 6 && highRiskCount <= 1) {
+            perfLabel = `Optimaal`; perfStatus = `ok`;
+          } else {
+            perfLabel = `Aandachtspunt`; perfStatus = `warn`;
+          }
+        }
+      }
+
+      const ageNoteMap = {
+        U10: `Kalibratie U10: nadruk op basale motorische controle & compacte rotatie`,
+        U15: `Kalibratie U15: extra weging op knievalgus & rompcontrole (groeispurt)`,
+        U18: `Kalibratie U18: hoge eis aan rem- en afzetkracht bij hoge snelheid`
+      };
+
+      return {
+        cat: cat,
+        scoredCount: scoredCount,
+        totalScore: totalScore,
+        capturedCount: capturedCount,
+        highRiskCount: highRiskCount,
+        riskLabel: riskLabel,
+        riskStatus: riskStatus,
+        perfLabel: perfLabel,
+        perfStatus: perfStatus,
+        ageNote: ageNoteMap[cat]
+      };
+    }
+
+    function getSelectedErrorsForKM(kmId, cat) {
+      const def = KM_DEFINITIONS[kmId - 1];
+      const list = [];
+      (def.errorsByAge[cat] || []).forEach(function (err) {
+        if (appState.checkedErrors[err.id]) {
+          list.push(`KP ${err.kp}: ${err.text}`);
+        }
+      });
+      (appState.customErrors[kmId] || []).forEach(function (ce) {
+        if (appState.checkedErrors[ce.id]) {
+          list.push(`KP ${ce.kp} (eigen): ${ce.text}`);
+        }
+      });
+      return list;
+    }
+
+    function updateSummaryAndReport() {
+      const evalData = computeEvaluation();
+
+      /* Live overview (Section 2) */
+      const lsVal = document.getElementById(`live-score-val`);
+      const lsNote = document.getElementById(`live-score-note`);
+      const lsCard = document.getElementById(`live-score-card`);
+      if (lsVal) lsVal.textContent = evalData.scoredCount > 0 ? `${evalData.totalScore} / 8` : `— / 8`;
+      if (lsNote) lsNote.textContent = `${evalData.scoredCount} van 4 Key Moments gescoord`;
+      if (lsCard) lsCard.dataset.status = evalData.scoredCount === 4 ? evalData.perfStatus : `info`;
+
+      const lrVal = document.getElementById(`live-risk-val`);
+      const lrNote = document.getElementById(`live-risk-note`);
+      const lrCard = document.getElementById(`live-risk-card`);
+      if (lrVal) lrVal.textContent = evalData.riskLabel;
+      if (lrNote) lrNote.textContent = evalData.ageNote;
+      if (lrCard) lrCard.dataset.status = evalData.riskStatus;
+
+      const lpVal = document.getElementById(`live-perf-val`);
+      const lpNote = document.getElementById(`live-perf-note`);
+      const lpCard = document.getElementById(`live-perf-card`);
+      if (lpVal) lpVal.textContent = evalData.perfLabel;
+      if (lpNote) lpNote.textContent = evalData.scoredCount > 0 ? `${evalData.highRiskCount} hoge-risico fouten gemarkeerd` : `Scoor de 4 Key Moments voor inzicht`;
+      if (lpCard) lpCard.dataset.status = evalData.perfStatus;
+
+      const lcVal = document.getElementById(`live-capture-val`);
+      const lcCard = document.getElementById(`live-capture-card`);
+      if (lcVal) lcVal.textContent = `${evalData.capturedCount} / 4 KM`;
+      if (lcCard) lcCard.dataset.status = evalData.capturedCount === 4 ? `ok` : `info`;
+
+      /* Report Header & Meta (NO sync difference shown!) */
+      const repPlayer = document.getElementById(`rep-player`);
+      const repDate = document.getElementById(`rep-date`);
+      const repCat = document.getElementById(`rep-cat`);
+      const repFoot = document.getElementById(`rep-foot`);
+      const repCatChip = document.getElementById(`rep-cat-chip`);
+      if (repPlayer) repPlayer.textContent = appState.profile.name.trim() || `Niet ingevuld`;
+      if (repDate) repDate.textContent = appState.profile.date || `—`;
+      if (repCat) repCat.textContent = evalData.cat;
+      if (repFoot) repFoot.textContent = appState.profile.plantFoot;
+      if (repCatChip) repCatChip.textContent = `Categorie ${evalData.cat}`;
+
+      /* Report Summary Cards */
+      const rsVal = document.getElementById(`rep-score-val`);
+      const rsSub = document.getElementById(`rep-score-sub`);
+      const rsCard = document.getElementById(`rep-score-card`);
+      if (rsVal) rsVal.textContent = evalData.scoredCount > 0 ? `${evalData.totalScore} / 8` : `— / 8`;
+      if (rsSub) rsSub.textContent = evalData.scoredCount === 4 ? `Volledige beoordeling (4/4 KM)` : `${evalData.scoredCount} van 4 KM gescoord`;
+      if (rsCard) rsCard.dataset.status = evalData.scoredCount === 4 ? evalData.perfStatus : `info`;
+
+      const rrVal = document.getElementById(`rep-risk-val`);
+      const rrSub = document.getElementById(`rep-risk-sub`);
+      const rrCard = document.getElementById(`rep-risk-card`);
+      if (rrVal) rrVal.textContent = evalData.riskLabel;
+      if (rrSub) rrSub.textContent = evalData.ageNote;
+      if (rrCard) rrCard.dataset.status = evalData.riskStatus;
+
+      const rpVal = document.getElementById(`rep-perf-val`);
+      const rpSub = document.getElementById(`rep-perf-sub`);
+      const rpCard = document.getElementById(`rep-perf-card`);
+      if (rpVal) rpVal.textContent = evalData.perfLabel;
+      if (rpSub) rpSub.textContent = evalData.scoredCount > 0 ? `Afgestemd op categorie ${evalData.cat}` : `Nog geen score ingevuld`;
+      if (rpCard) rpCard.dataset.status = evalData.perfStatus;
+
+      /* Report 2x2 Key Moments Grid: Top-Left KM1, Top-Right KM2, Bottom-Left KM3, Bottom-Right KM4 */
+      const grid = document.getElementById(`report-km-grid`);
+      if (!grid) return;
+
+      let gridHtml = ``;
+      KM_DEFINITIONS.forEach(function (def) {
+        const sc = appState.kmScores[def.id];
+        const scAttr = sc !== null && sc !== undefined ? `data-score="${sc}"` : ``;
+        const scChipStatus = sc === 2 ? `ok` : sc === 1 ? `warn` : sc === 0 ? `alert` : `neutral`;
+        const scChipText = sc !== null && sc !== undefined ? `${sc} / 2 pt` : `— / 2 pt`;
+        const selectedErrs = getSelectedErrorsForKM(def.id, evalData.cat);
+        const cue = def.coachingCueByAge[evalData.cat];
+        const drill = def.exerciseByAge[evalData.cat];
+
+        const errListHtml = selectedErrs.length > 0
+          ? `<ul class="report-err-ul">${selectedErrs.map(function (t) { return `<li>${escapeHtml(t)}</li>`; }).join(``)}</ul>`
+          : `<div style="color:var(--on-surface-variant);">Geen specifieke fouten gemarkeerd.</div>`;
+
+        gridHtml += `
+          <div class="report-km-cell" ${scAttr}>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs);">
+              <strong style="font-family:var(--font-headline); font-size:0.95rem;">${escapeHtml(def.code)} — ${escapeHtml(def.shortName.split(`·`)[1].trim())}</strong>
+              <span class="chip" data-status="${scChipStatus}">${scChipText}</span>
+            </div>
+
+            <div class="report-km-thumbs">
+              <div class="report-thumb-box" id="rep-thumb-front-${def.id}">
+                <span class="report-thumb-tag">Voorzijde</span>
+                <span class="img-empty-txt">Geen beeld</span>
+              </div>
+              <div class="report-thumb-box" id="rep-thumb-side-${def.id}">
+                <span class="report-thumb-tag">Zijzijde</span>
+                <span class="img-empty-txt">Geen beeld</span>
+              </div>
+            </div>
+
+            <div class="report-detail-block">
+              <div>
+                <span class="kicker">Geobserveerde fouten (${escapeHtml(evalData.cat)})</span>
+                ${errListHtml}
+              </div>
+              <div class="report-cue-box">
+                <strong>Coaching cue (${escapeHtml(evalData.cat)}):</strong> ${escapeHtml(cue)}
+              </div>
+              <div class="report-drill-box">
+                <strong>Oefening (${escapeHtml(evalData.cat)}):</strong> ${escapeHtml(drill)}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      grid.innerHTML = gridHtml;
+
+      [1, 2, 3, 4].forEach(function (k) {
+        renderReportThumb(`rep-thumb-front-${k}`, mediaStore.kmFrames[k].front, appState.drawings[k].front, `Voorzijde`);
+        renderReportThumb(`rep-thumb-side-${k}`, mediaStore.kmFrames[k].side, appState.drawings[k].side, `Zijzijde`);
+      });
+    }
+
+    async function renderReportThumb(boxId, imgSrc, shapes, tagLabel) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      if (!imgSrc && (!shapes || shapes.length === 0)) {
+        box.classList.remove(`has-img`);
+        box.innerHTML = `<span class="report-thumb-tag">${escapeHtml(tagLabel)}</span><span class="img-empty-txt">Geen beeld</span>`;
+        return;
+      }
+      box.classList.add(`has-img`);
+      box.innerHTML = `<span class="report-thumb-tag">${escapeHtml(tagLabel)}</span>`;
+      const canvas = document.createElement(`canvas`);
+      canvas.width = 400;
+      canvas.height = 300;
+      box.appendChild(canvas);
+      await drawCompositeOnCanvas(canvas, imgSrc, shapes, null);
+    }
+
+    /* =====================================================================
+       1-PAGE REPORT CANVAS RENDERER & PNG / PDF EXPORTS
+       ===================================================================== */
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text).split(/\s+/);
+      const lines = [];
+      let current = ``;
+      words.forEach(function (w) {
+        const test = current ? `${current} ${w}` : w;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = w;
+        } else {
+          current = test;
+        }
+      });
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    async function buildReportA4Canvas() {
+      const W = 1654;
+      const H = 2339;
+      const pad = 64;
+      const canvas = document.createElement(`canvas`);
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext(`2d`);
+
+      const cBg = getCssColor(`--background`);
+      const cWash = getCssColor(`--surface-container-low`);
+      const cBorder = getCssColor(`--outline-variant`);
+      const cInk = getCssColor(`--on-surface`);
+      const cMuted = getCssColor(`--on-surface-variant`);
+      const cPrimary = getCssColor(`--primary`);
+      const cPrimaryBg = getCssColor(`--primary-container`);
+      const cPrimaryInk = getCssColor(`--on-primary-container`);
+      const cOk = getCssColor(`--positive`);
+      const cWarn = getCssColor(`--warning`);
+      const cErr = getCssColor(`--error`);
+
+      ctx.fillStyle = cBg;
+      ctx.fillRect(0, 0, W, H);
+
+      /* Top 10px teal bar */
+      ctx.fillStyle = cPrimary;
+      ctx.fillRect(0, 0, W, 12);
+
+      const evalData = computeEvaluation();
+      let y = 58;
+
+      /* Header */
+      ctx.fillStyle = cMuted;
+      ctx.font = `700 18px Figtree, sans-serif`;
+      ctx.fillText(`180° CHANGE OF DIRECTION · JEUGDVOETBAL`, pad, y);
+      y += 40;
+      ctx.fillStyle = cInk;
+      ctx.font = `800 42px Figtree, sans-serif`;
+      ctx.fillText(`Video-Observatierapport`, pad, y);
+
+      /* Category badge on right */
+      drawRoundRect(ctx, W - pad - 210, 54, 210, 44, 22);
+      ctx.fillStyle = cPrimaryBg;
+      ctx.fill();
+      ctx.fillStyle = cPrimaryInk;
+      ctx.font = `700 20px Figtree, sans-serif`;
+      ctx.textAlign = `center`;
+      ctx.fillText(`Categorie ${evalData.cat}`, W - pad - 105, 83);
+      ctx.textAlign = `left`;
+
+      y += 22;
+      ctx.fillStyle = cBorder;
+      ctx.fillRect(pad, y, W - pad * 2, 2);
+      y += 22;
+
+      /* Player metadata bar */
+      drawRoundRect(ctx, pad, y, W - pad * 2, 86, 12);
+      ctx.fillStyle = cWash;
+      ctx.fill();
+      const metaItems = [
+        { k: `SPELER`, v: appState.profile.name.trim() || `Niet ingevuld` },
+        { k: `DATUM`, v: appState.profile.date || `—` },
+        { k: `CATEGORIE`, v: evalData.cat },
+        { k: `AFZETVOET`, v: appState.profile.plantFoot }
+      ];
+      const metaColW = (W - pad * 2) / 4;
+      metaItems.forEach(function (m, idx) {
+        const mx = pad + idx * metaColW + 20;
+        ctx.fillStyle = cMuted;
+        ctx.font = `700 16px Figtree, sans-serif`;
+        ctx.fillText(m.k, mx, y + 30);
+        ctx.fillStyle = cInk;
+        ctx.font = `700 24px Figtree, sans-serif`;
+        ctx.fillText(m.v, mx, y + 64);
+      });
+      y += 108;
+
+      /* 3 Summary Cards */
+      const sumGap = 24;
+      const sumW = (W - pad * 2 - sumGap * 2) / 3;
+      const statusColorMap = { ok: cOk, warn: cWarn, alert: cErr, info: cPrimary };
+      const sumCards = [
+        {
+          k: `TOTAALSCORE`,
+          v: evalData.scoredCount > 0 ? `${evalData.totalScore} / 8` : `— / 8`,
+          sub: `${evalData.scoredCount} van 4 Key Moments gescoord`,
+          st: evalData.scoredCount === 4 ? evalData.perfStatus : `info`
+        },
+        {
+          k: `BLESSURERISICOPROFIEL`,
+          v: evalData.riskLabel,
+          sub: evalData.ageNote,
+          st: evalData.riskStatus
+        },
+        {
+          k: `PRESTATIEKWALITEIT`,
+          v: evalData.perfLabel,
+          sub: evalData.scoredCount > 0 ? `${evalData.highRiskCount} hoge-risico fouten` : `Nog niet volledig gescoord`,
+          st: evalData.perfStatus
+        }
+      ];
+
+      sumCards.forEach(function (sc, idx) {
+        const sx = pad + idx * (sumW + sumGap);
+        drawRoundRect(ctx, sx, y, sumW, 134, 14);
+        ctx.fillStyle = cBg;
+        ctx.fill();
+        ctx.strokeStyle = cBorder;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = statusColorMap[sc.st] || cPrimary;
+        ctx.fillRect(sx, y + 8, 6, 118);
+
+        ctx.fillStyle = cMuted;
+        ctx.font = `700 15px Figtree, sans-serif`;
+        ctx.fillText(sc.k, sx + 22, y + 32);
+        ctx.fillStyle = cInk;
+        ctx.font = `800 34px Figtree, sans-serif`;
+        ctx.fillText(sc.v, sx + 22, y + 76);
+        ctx.fillStyle = cMuted;
+        ctx.font = `400 17px Atkinson Hyperlegible, sans-serif`;
+        const subLines = wrapCanvasText(ctx, sc.sub, sumW - 36);
+        ctx.fillText(subLines[0] || ``, sx + 22, y + 108);
+      });
+      y += 160;
+
+      /* 2x2 Key Moments Grid */
+      const cellGap = 24;
+      const cellW = (W - pad * 2 - cellGap) / 2;
+      const cellH = 870;
+
+      for (let idx = 0; idx < 4; idx++) {
+        const def = KM_DEFINITIONS[idx];
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const cx = pad + col * (cellW + cellGap);
+        const cy = y + row * (cellH + cellGap);
+        const score = appState.kmScores[def.id];
+        const stColor = score === 2 ? cOk : score === 1 ? cWarn : score === 0 ? cErr : cPrimary;
+
+        drawRoundRect(ctx, cx, cy, cellW, cellH, 14);
+        ctx.fillStyle = cBg;
+        ctx.fill();
+        ctx.strokeStyle = cBorder;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = stColor;
+        ctx.fillRect(cx, cy + 10, 6, cellH - 20);
+
+        /* Cell header */
+        ctx.fillStyle = cInk;
+        ctx.font = `700 22px Figtree, sans-serif`;
+        ctx.fillText(`${def.code} — ${def.shortName.split(`·`)[1].trim()}`, cx + 20, cy + 38);
+
+        /* Score pill */
+        const scTxt = score !== null && score !== undefined ? `${score} / 2 pt` : `— / 2 pt`;
+        drawRoundRect(ctx, cx + cellW - 118, cy + 16, 100, 32, 16);
+        ctx.fillStyle = cWash;
+        ctx.fill();
+        ctx.fillStyle = stColor;
+        ctx.font = `700 17px Figtree, sans-serif`;
+        ctx.textAlign = `center`;
+        ctx.fillText(scTxt, cx + cellW - 68, cy + 38);
+        ctx.textAlign = `left`;
+
+        /* 2 Side-by-side thumbnails (Front + Side) with vector annotations */
+        const thumbW = (cellW - 52) / 2;
+        const thumbH = Math.round(thumbW * 0.72);
+        const thumbY = cy + 60;
+
+        for (let sIdx = 0; sIdx < 2; sIdx++) {
+          const sideKey = sIdx === 0 ? `front` : `side`;
+          const sideName = sIdx === 0 ? `Voorzijde` : `Zijzijde`;
+          const tx = cx + 20 + sIdx * (thumbW + 12);
+          const tempCanvas = document.createElement(`canvas`);
+          tempCanvas.width = 480;
+          tempCanvas.height = 360;
+          await drawCompositeOnCanvas(tempCanvas, mediaStore.kmFrames[def.id][sideKey], appState.drawings[def.id][sideKey], null);
+          ctx.drawImage(tempCanvas, tx, thumbY, thumbW, thumbH);
+          ctx.strokeStyle = cBorder;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(tx, thumbY, thumbW, thumbH);
+
+          drawRoundRect(ctx, tx + 8, thumbY + 8, 96, 24, 12);
+          ctx.fillStyle = cBg;
+          ctx.fill();
+          ctx.fillStyle = cInk;
+          ctx.font = `700 14px Figtree, sans-serif`;
+          ctx.fillText(sideName, tx + 18, thumbY + 25);
+        }
+
+        let ty = thumbY + thumbH + 28;
+        const innerW = cellW - 40;
+
+        /* Observed errors */
+        ctx.fillStyle = cMuted;
+        ctx.font = `700 15px Figtree, sans-serif`;
+        ctx.fillText(`GEOBSERVEERDE FOUTEN (${evalData.cat})`, cx + 20, ty);
+        ty += 24;
+
+        const errs = getSelectedErrorsForKM(def.id, evalData.cat);
+        ctx.fillStyle = cInk;
+        ctx.font = `400 17px Atkinson Hyperlegible, sans-serif`;
+        if (errs.length === 0) {
+          ctx.fillStyle = cMuted;
+          ctx.fillText(`Geen specifieke fouten gemarkeerd.`, cx + 20, ty);
+          ty += 28;
+        } else {
+          const maxErrY = cy + cellH - 220;
+          for (let eIdx = 0; eIdx < errs.length; eIdx++) {
+            const eLines = wrapCanvasText(ctx, `• ${errs[eIdx]}`, innerW);
+            for (let l = 0; l < eLines.length; l++) {
+              if (ty < maxErrY) {
+                ctx.fillText(eLines[l], cx + 20, ty);
+                ty += 22;
+              }
+            }
+          }
+        }
+
+        /* Coaching Cue Box (anchored near bottom of cell) */
+        const cueY = cy + cellH - 205;
+        drawRoundRect(ctx, cx + 20, cueY, innerW, 88, 8);
+        ctx.fillStyle = cPrimaryBg;
+        ctx.fill();
+        ctx.fillStyle = cPrimaryInk;
+        ctx.font = `700 15px Figtree, sans-serif`;
+        ctx.fillText(`COACHING CUE (${evalData.cat})`, cx + 32, cueY + 24);
+        ctx.font = `400 17px Atkinson Hyperlegible, sans-serif`;
+        const cueLines = wrapCanvasText(ctx, def.coachingCueByAge[evalData.cat], innerW - 24);
+        cueLines.slice(0, 2).forEach(function (line, li) {
+          ctx.fillText(line, cx + 32, cueY + 49 + li * 22);
+        });
+
+        /* Age-specific Exercise Box */
+        const drillY = cy + cellH - 106;
+        drawRoundRect(ctx, cx + 20, drillY, innerW, 90, 8);
+        ctx.fillStyle = cWash;
+        ctx.fill();
+        ctx.strokeStyle = cBorder;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = cInk;
+        ctx.font = `700 15px Figtree, sans-serif`;
+        ctx.fillText(`OEFENING (${evalData.cat})`, cx + 32, drillY + 24);
+        ctx.font = `400 17px Atkinson Hyperlegible, sans-serif`;
+        const drillLines = wrapCanvasText(ctx, def.exerciseByAge[evalData.cat], innerW - 24);
+        drillLines.slice(0, 2).forEach(function (line, li) {
+          ctx.fillText(line, cx + 32, drillY + 49 + li * 22);
+        });
+      }
+
+      /* Footer */
+      ctx.fillStyle = cMuted;
+      ctx.font = `400 15px Atkinson Hyperlegible, sans-serif`;
+      ctx.fillText(`Bronnen: Dos’Santos et al. (2018–2021), Santoro et al. (2021), Hewit et al. (2013), Sasaki et al. (2011), Horvath et al. (2026), Kumahara et al. (2021).`, pad, H - 34);
+
+      return canvas;
+    }
+
+    function buildFilenameBase() {
+      const rawName = (appState.profile.name || `speler`).trim().toLowerCase().replace(/[^a-z0-9]+/g, `-`);
+      const dateStr = appState.profile.date || `2026-12-15`;
+      return `cod-180-rapport-${rawName}-${appState.profile.category}-${dateStr}`;
+    }
+
+    async function exportReportPNG() {
+      const fb = document.getElementById(`export-feedback`);
+      if (fb) fb.textContent = `PNG-rapport wordt opgebouwd…`;
+      const canvas = await buildReportA4Canvas();
+      const dataUrl = canvas.toDataURL(`image/png`);
+      const base64 = dataUrl.split(`,`)[1];
+      const filename = `${buildFilenameBase()}.png`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: base64,
+          contentType: `image/png`,
+          encoding: `base64`,
+          filename: filename
+        });
+      } else {
+        const link = document.createElement(`a`);
+        link.href = dataUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      if (fb) fb.textContent = `PNG-rapport (${filename}) geëxporteerd.`;
+    }
+
+    /* Pure-JS single-page PDF 1.4 builder wrapping JPEG stream (no external libs) */
+    function createSinglePagePdfBytesFromJpeg(jpegUint8, imgW, imgH) {
+      const pageW = 595.28;
+      const pageH = 841.89;
+      const enc = new TextEncoder();
+      const parts = [];
+      const offsets = [0];
+      let byteLen = 0;
+
+      function pushStr(str) {
+        const b = enc.encode(str);
+        parts.push(b);
+        byteLen += b.length;
+      }
+      function pushBytes(u8) {
+        parts.push(u8);
+        byteLen += u8.length;
+      }
+      function startObj(num) {
+        offsets[num] = byteLen;
+        pushStr(`${num} 0 obj\n`);
+      }
+
+      pushStr(`%PDF-1.4\n`);
+
+      startObj(1);
+      pushStr(`<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`);
+
+      startObj(2);
+      pushStr(`<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n`);
+
+      startObj(3);
+      pushStr(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+
+      startObj(4);
+      pushStr(`<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegUint8.length} >>\nstream\n`);
+      pushBytes(jpegUint8);
+      pushStr(`\nendstream\nendobj\n`);
+
+      const contentCmd = `q\n${pageW.toFixed(2)} 0 0 ${pageH.toFixed(2)} 0 0 cm\n/Im0 Do\nQ\n`;
+      startObj(5);
+      pushStr(`<< /Length ${contentCmd.length} >>\nstream\n${contentCmd}endstream\nendobj\n`);
+
+      const xrefPos = byteLen;
+      pushStr(`xref\n0 6\n0000000000 65535 f \n`);
+      for (let i = 1; i <= 5; i++) {
+        const offStr = String(offsets[i]).padStart(10, `0`);
+        pushStr(`${offStr} 00000 n \n`);
+      }
+      pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+      const total = new Uint8Array(byteLen);
+      let cursor = 0;
+      parts.forEach(function (chunk) {
+        total.set(chunk, cursor);
+        cursor += chunk.length;
+      });
+      return total;
+    }
+
+    async function exportReportPDF() {
+      const fb = document.getElementById(`export-feedback`);
+      if (fb) fb.textContent = `1-pagina PDF-rapport wordt gegenereerd…`;
+
+      const canvas = await buildReportA4Canvas();
+      const jpegUrl = canvas.toDataURL(`image/jpeg`, 0.92);
+      const b64 = jpegUrl.split(`,`)[1];
+      const binStr = atob(b64);
+      const jpegBytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) {
+        jpegBytes[i] = binStr.charCodeAt(i);
+      }
+
+      const pdfBytes = createSinglePagePdfBytesFromJpeg(jpegBytes, canvas.width, canvas.height);
+      const filename = `${buildFilenameBase()}.pdf`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        let binary = ``;
+        const chunkSize = 8192;
+        for (let i = 0; i < pdfBytes.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(null, pdfBytes.subarray(i, i + chunkSize));
+        }
+        const pdfBase64 = btoa(binary);
+        window.notebookAppApi.triggerFileDownload({
+          content: pdfBase64,
+          contentType: `application/pdf`,
+          encoding: `base64`,
+          filename: filename
+        });
+      } else {
+        const pdfBlob = new Blob([pdfBytes], { type: `application/pdf` });
+        const blobUrl = URL.createObjectURL(pdfBlob);
+        const link = document.createElement(`a`);
+        link.href = blobUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 4000);
+      }
+
+      if (fb) fb.textContent = `1-pagina PDF-rapport (${filename}) geëxporteerd. Gebruik desgewenst “Afdrukken / Print-PDF” als alternatief.`;
+    }
+
+    function printReportSheet() {
+      window.print();
+    }
+
+    /* =====================================================================
+       BOOT
+       ===================================================================== */
+    document.addEventListener(`keydown`, function (evt) {
+      if (evt.key === `Escape` && activeModal.open) {
+        closeZoomModal();
+      }
+    });
+
+    document.addEventListener(`DOMContentLoaded`, function () {
+      const modalEl = document.getElementById(`zoom-modal`);
+      if (modalEl) {
+        modalEl.addEventListener(`click`, function (evt) {
+          if (evt.target === modalEl && activeModal.open) {
+            closeZoomModal();
+          }
+        });
+      }
+      setupCanvasPointerEvents();
+      initApp();
+    });
+  </script>
+</body>
+</html>
